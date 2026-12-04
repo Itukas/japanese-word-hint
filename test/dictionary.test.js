@@ -70,3 +70,14 @@ test('index the standalone wave-dash entry in the offline dictionary', async () 
     const hits = await dictionary.search('〜', true);
     assert.ok(hits.some(({ entry }) => entry.id === '2859770' && entry.word === '〜'));
 });
+
+test('display Japanese labels for regular, irregular, and classical parts of speech', () => {
+    const { japanesePos } = require('../lib/part-of-speech');
+    assert.equal(japanesePos('Ichidan verb'), '一段動詞');
+    assert.equal(japanesePos("Godan verb with 'ru' ending"), 'ラ行五段動詞');
+    assert.equal(japanesePos('adjective (keiyoushi)'), '形容詞');
+    assert.equal(japanesePos('intransitive verb'), '自動詞');
+    assert.equal(japanesePos('transitive verb'), '他動詞');
+    assert.equal(japanesePos("Nidan verb (lower class) with 'ku' ending (archaic)"), 'カ行下二段動詞（文語）');
+    assert.equal(japanesePos("Godan verb with 'u' ending (special class)"), 'ワ行五段動詞（特殊活用）');
+});

@@ -1,8 +1,8 @@
 {
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
-  "description": "日语单词本地补全与释义，支持假名、汉字、罗马字和日中英释义。",
-  "version": "0.1.8",
+  "description": "%description%",
+  "version": "0.1.9",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",
@@ -39,27 +39,27 @@
         "japaneseWordHint.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "启用日语补全和释义。"
+          "description": "%enabled%"
         },
         "japaneseWordHint.completionEnabled": {
           "type": "boolean",
           "default": true,
-          "description": "启用日语补全。"
+          "description": "%completionEnabled%"
         },
         "japaneseWordHint.hoverEnabled": {
           "type": "boolean",
           "default": true,
-          "description": "悬停显示词条释义。"
+          "description": "%hoverEnabled%"
         },
         "japaneseWordHint.romajiEnabled": {
           "type": "boolean",
           "default": true,
-          "description": "输入罗马字也触发日语补全和查词。"
+          "description": "%romajiEnabled%"
         },
         "japaneseWordHint.showConjugations": {
           "type": "boolean",
           "default": false,
-          "description": "显示动词与形容词的日文活用（如辞書形、使役形、て形）。"
+          "description": "%showConjugations%"
         },
         "japaneseWordHint.meaningLanguages": {
           "type": "array",
@@ -74,27 +74,29 @@
             "enum": [
               "jp",
               "zh",
+              "zh-tw",
               "en"
             ],
             "enumDescriptions": [
-              "日文",
-              "简体中文",
-              "英文"
+              "%lang.jp%",
+              "%lang.zh%",
+              "%lang.zh-tw%",
+              "%lang.en%"
             ]
           },
-          "description": "释义语言及显示顺序。空数组只显示单词、读音和词性。"
+          "description": "%meaningLanguages%"
         },
         "japaneseWordHint.completionMeaningLimit": {
           "type": "integer",
           "minimum": 0,
           "default": 1,
-          "description": "补全详情中每种语言最多显示的释义条数。设为 0 显示该语言的全部释义。"
+          "description": "%completionMeaningLimit%"
         },
         "japaneseWordHint.hoverMeaningLimit": {
           "type": "integer",
           "minimum": 0,
           "default": 6,
-          "description": "悬停释义中每种语言最多显示的释义条数。设为 0 显示该语言的全部释义。"
+          "description": "%hoverMeaningLimit%"
         },
         "japaneseWordHint.languages": {
           "type": "array",
@@ -106,21 +108,21 @@
             "latex",
             "plaintext"
           ],
-          "description": "启用日语补全和悬停释义的 VS Code 语言 ID。"
+          "description": "%languages%"
         },
         "japaneseWordHint.minPrefixLength": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10,
           "default": 2,
-          "description": "触发补全所需的最少字符数。"
+          "description": "%minPrefixLength%"
         },
         "japaneseWordHint.maxResults": {
           "type": "integer",
           "minimum": 1,
           "maximum": 1000,
           "default": 100,
-          "description": "单次最多返回的候选数。"
+          "description": "%maxResults%"
         },
         "japaneseWordHint.userWords": {
           "type": "array",
@@ -128,7 +130,7 @@
             "type": "string"
           },
           "default": [],
-          "description": "额外显示在补全词表中的自定义词。"
+          "description": "%userWords%"
         },
         "japaneseWordHint.ignoredWords": {
           "type": "array",
@@ -136,29 +138,29 @@
             "type": "string"
           },
           "default": [],
-          "description": "从补全和悬停释义中隐藏的词。"
+          "description": "%ignoredWords%"
         }
       }
     },
     "commands": [
       {
         "command": "japaneseWordHint.addUserWord",
-        "title": "添加到个人词表",
+        "title": "%command.addUserWord%",
         "category": "Japanese Word Hint"
       },
       {
         "command": "japaneseWordHint.ignoreWord",
-        "title": "忽略单词",
+        "title": "%command.ignoreWord%",
         "category": "Japanese Word Hint"
       },
       {
         "command": "japaneseWordHint.showFullEntry",
-        "title": "查看完整词条",
+        "title": "%command.showFullEntry%",
         "category": "Japanese Word Hint"
       },
       {
         "command": "japaneseWordHint.downloadDictionary",
-        "title": "下载离线词库",
+        "title": "%command.downloadDictionary%",
         "category": "Japanese Word Hint"
       }
     ],
@@ -196,5 +198,6 @@
   "dependencies": {
     "wanakana": "5.3.1",
     "yauzl": "3.4.0"
-  }
+  },
+  "l10n": "./l10n"
 }

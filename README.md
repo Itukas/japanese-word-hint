@@ -1,94 +1,57 @@
 # Japanese Word Hint
 
-在 VS Code 输入罗马字、假名或汉字时，从本地词库补全日语单词。候选详情可显示读音、罗马字、词性及日文、简体中文、英文释义，悬停可以查词。
-## 使用示例
+English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+Japanese word completion for VS Code. Type romaji, kana, or kanji to find readings, definitions, and example sentences. The interface follows the VS Code display language for Japanese, Simplified Chinese, and Traditional Chinese, with English as the default. Parts of speech are shown in Japanese, such as 一段動詞, ラ行五段動詞, and 形容詞.
+
+## Usage example
+
 <img width="761" height="374" alt="test1" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
 
-## 安装
+## Installation and first launch
 
-在 [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest) 下载 VSIX，然后在 VS Code 命令面板运行 **Extensions: Install from VSIX...**。轻量安装包会在扩展首次启用时从 GitHub 下载约 84 MB 的已校验词库数据并缓存 217,506 条词条，之后可离线补全和查词。首次下载中断时，可在命令面板运行 **Japanese Word Hint: 下载离线词库** 重试。需要首次安装也离线时，可使用 [v0.1.7 完整版](https://github.com/Itukas/japanese-word-hint/releases/tag/v0.1.7)。
+Download the VSIX from [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest), then run **Extensions: Install from VSIX...** in the VS Code Command Palette. When first enabled, the lightweight extension downloads and verifies the offline dictionary from GitHub (about 84 MB, 217,506 entries). Completion and lookup work offline once it has been cached.
 
-打开 Markdown、纯文本或 LaTeX 文档后输入：
+In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食べる. Tassha, tassya, and tasshya can all find 達者. Accept a suggestion with Tab or Enter, or press Ctrl+Space to open the list. Hover to see definitions, or use the editor context menu to show the full entry, add a personal word, or ignore a word.
 
-| 输入 | 候选示例 |
-| --- | --- |
-| taberu | 食べる |
-| たべ | 食べる |
-| タベル | 食べる |
-| 食べ | 食べる |
+## Settings
 
-按 Tab 或 Enter 接受候选。可用 Ctrl+Space 手动打开补全列表。右键菜单可打开完整词条、添加个人词或忽略某个词。和本地参考扩展一致，补全按词频等级优先，其次按词长；引号、网址、Markdown 代码与 LaTeX 数学等区域沿用原有触发限制。日文连续文本使用词语分段辅助查找，复合词与活用形式的命中取决于词典收录及分段结果。
+Open VS Code Settings and search for **Japanese Word Hint**. To edit JSON directly, run **Preferences: Open User Settings (JSON)**. Use the workspace's .vscode/settings.json for project-specific values.
 
-## 设置
-
-在 VS Code 按 Ctrl+, 打开设置，搜索 Japanese Word Hint。也可以在命令面板运行 **Preferences: Open User Settings (JSON)**，将需要覆盖的选项写入用户设置。只想在当前项目生效时，可写入项目的 `.vscode/settings.json`。
-
-### 启用范围
-
-| 配置项 | 默认值 | 作用 |
+| Setting | Default | Details |
 | --- | --- | --- |
-| `japaneseWordHint.enabled` | `true` | 扩展总开关。关闭后，日语补全、悬停释义及右键词典菜单停用。 |
-| `japaneseWordHint.completionEnabled` | `true` | 单独控制日语补全。关闭后仍可悬停查词。 |
-| `japaneseWordHint.hoverEnabled` | `true` | 单独控制鼠标悬停释义。关闭后仍可使用补全和右键菜单的「查看完整词条」。 |
-| `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | 扩展启用的 VS Code 编辑器语言 ID。可加入 `java`、`python` 等。此数组是完整列表，添加一种语言时要一并保留仍需启用的语言。空数组停用本扩展的补全、悬停和右键词典菜单。 |
+| `japaneseWordHint.enabled` | `true` | Enable the extension's automatic completion, hover lookup, and context menu. |
+| `japaneseWordHint.completionEnabled` | `true` | Enable Japanese completion. |
+| `japaneseWordHint.hoverEnabled` | `true` | Show definitions on hover. The full-entry command is available separately. |
+| `japaneseWordHint.romajiEnabled` | `true` | Enable romaji completion and lookup. Kana and kanji remain available when disabled. |
+| `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | VS Code language IDs that enable completion, hover, and the context menu. Supply the complete list when adding Java or another language. |
+| `japaneseWordHint.minPrefixLength` | `2` | Minimum number of characters for completion, 1–10. Applies to manual completion as well. |
+| `japaneseWordHint.maxResults` | `100` | Maximum number of Japanese suggestions per request, 1–1,000. |
+| `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | Display order and languages. jp is Japanese (JP), zh is Simplified Chinese (CN), zh-tw is Traditional Chinese (TW), and en is English (EN). An empty list hides definitions and example sentences. |
+| `japaneseWordHint.completionMeaningLimit` | `1` | Definitions per selected language in completion details. Use 0 for all definitions. |
+| `japaneseWordHint.hoverMeaningLimit` | `6` | Definitions per selected language on hover. Use 0 for all definitions. The full entry always shows all definitions in the selected languages. |
+| `japaneseWordHint.showConjugations` | `false` | Show Japanese conjugation labels for supported verbs and adjectives, such as 辞書形 and 使役形. |
+| `japaneseWordHint.userWords` | `[]` | Personal words offered ahead of dictionary matches. |
+| `japaneseWordHint.ignoredWords` | `[]` | Words to hide from completion, hover, and full-entry lookup. Use the word as displayed in the suggestion list to hide it across alternate spellings. |
 
-### 触发方式与候选数量
-
-| 配置项 | 默认值 | 作用 |
-| --- | --- | --- |
-| `japaneseWordHint.romajiEnabled` | `true` | 启用罗马字补全和查词。关闭后仍能用假名和汉字。英文补全扩展可以独立运行。 |
-| `japaneseWordHint.minPrefixLength` | `2` | 补全前缀的最低字符数，范围 1–10。默认输入两个字符才给出候选，例如 たべ、食べ或 ta。Ctrl+Space 手动触发时也遵循此限制。 |
-| `japaneseWordHint.maxResults` | `100` | 每次最多提供的日语补全候选数，范围 1–1000。此项只限制 Japanese Word Hint 的候选数。 |
-
-罗马字兼容常见的输入法拼法。例如 `tassha`、`tassya`、`tasshya` 都能补全「達者」，`huzisan` 和 `fujisan` 都能补全「富士山」。VS Code 的 `editor.quickSuggestions` 控制是否自动弹出候选列表。若关闭自动提示，可用 Ctrl+Space 手动调用。
-
-### 释义、例句与活用
-
-| 配置项 | 默认值 | 作用 |
-| --- | --- | --- |
-| `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | 选择补全详情、悬停和完整词条的释义语言，按数组顺序展示。`jp` 对应日文（JP），`zh` 对应简体中文（CN），`en` 对应英文（EN）。例如 `["zh", "jp"]` 会先显示中文，再显示日文。空数组隐藏释义和例句，单词、读音、词性及已开启的活用仍可显示。 |
-| `japaneseWordHint.completionMeaningLimit` | `1` | 补全详情中，每种已选语言最多显示的释义条数。接受非负整数，0 表示显示该语言的全部释义。 |
-| `japaneseWordHint.hoverMeaningLimit` | `6` | 悬停释义中，每种已选语言最多显示的释义条数。接受非负整数，0 表示显示该语言的全部释义。 |
-| `japaneseWordHint.showConjugations` | `false` | 开启后，在补全详情、悬停和完整词条的释义下方显示可识别的现代日语动词及形容词的常见活用。标签使用日文，例如「辞書形：食べる」「て形：食べて」「使役形：食べさせる」。 |
-
-「查看完整词条」会显示所选语言的全部释义。每种语言的多条释义排在同一行，空间不足时由 VS Code 自动换行。有匹配例句时，会在释义上方显示一条日文例句，两者之间空一行。例句来自 [Tatoeba](https://tatoeba.org/en/downloads) 及其贡献者，采用 [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/)。贡献者、原句 ID 和提取方法见[例句来源与许可](dictionary/README.md#日文例句)。
-
-活用根据 JMdict 的词性生成。词库未标出受支持的活用类别时，词条省略活用区。参见[文部科学省动词活用表](https://tsunagarujp.mext.go.jp/assets/download/conjugation_of_verbs_2_ver202404.pdf)和[东京大学 OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/search)。
-
-### 个人词表与忽略词
-
-| 配置项 | 默认值 | 作用 |
-| --- | --- | --- |
-| `japaneseWordHint.userWords` | `[]` | 字符串数组。自定义词在匹配前缀时优先列出，适合添加姓名、术语或项目用词。仅收录在个人词表中的词在查词时会显示「个人词表」提示。 |
-| `japaneseWordHint.ignoredWords` | `[]` | 字符串数组。匹配的词会从日语候选、悬停和完整查词中隐藏。想屏蔽某个词条在不同读音或罗马字拼法下的候选时，填候选列表中显示的词条写法。 |
-
-将光标放在词上，或先选中文字，再从右键菜单选择「添加到个人词表」或「忽略单词」，可把对应项写入用户设置。如在工作区设置了同名词表，该工作区使用自己的列表。要恢复显示，从 `ignoredWords` 删除对应字符串即可。
-
-### 配置示例
-
-保留默认文件类型、额外启用 Java，补全显示日文和中文各两条，悬停显示这两种语言的全部释义，同时开启活用。
+Traditional Chinese definitions are downloaded and cached when zh-tw is first selected (about 31 MB). Other selected definitions remain available during the download. Run **Japanese Word Hint: Download Offline Dictionary** to retry after an interruption. The definition languages are independent of the VS Code display language.
 
 ~~~json
 {
-  "japaneseWordHint.languages": ["markdown", "latex", "plaintext", "java"],
-  "japaneseWordHint.meaningLanguages": ["jp", "zh"],
+  "japaneseWordHint.meaningLanguages": ["jp", "zh-tw", "en"],
   "japaneseWordHint.completionMeaningLimit": 2,
   "japaneseWordHint.hoverMeaningLimit": 0,
-  "japaneseWordHint.showConjugations": true,
-  "japaneseWordHint.userWords": ["設計レビュー"],
-  "japaneseWordHint.ignoredWords": ["食べるラー油"]
+  "japaneseWordHint.showConjugations": true
 }
 ~~~
 
-## 下载词库 JSON
+## Dictionary data and licenses
 
-可下载[完整词库 ZIP](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.0/tomoshi-vscode-dictionary-v2026-11-16.zip)，也可先查看[词条 JSON 样例](dictionary/sample.json)。解压后的 UTF-8 JSON 根对象包含 provenance、stats 和 entries。每个词条有 word、reading、romaji、pos、meaning_jp、meaning_zh、meaning_en、meaning_zh_tw，另有写法、读音变体和来源字段。日文释义有 70,672 条词条来自日语 Wiktionary、146,834 条词条来自 Tomoshi 基于 JMdict 的 AI 生成内容。四种释义各覆盖 217,506 条词条。
+The dictionary is based on [Tomoshi v2026-11-16](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16). The [complete JSON download](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.7/tomoshi-vscode-dictionary-v2026-11-16.zip) contains Japanese, Simplified Chinese, Traditional Chinese, and English definitions for all 217,506 entries. The extension source is GPL-3.0-only, dictionary data is CC BY-SA 4.0, and example sentences come from Tatoeba under CC BY 2.0 France. See the [dictionary notices](dictionary/README.md) and [source code notices](THIRD_PARTY_NOTICES.md).
 
-扩展代码采用 GPL-3.0-only，词库采用 CC BY-SA 4.0。详见[词库来源与许可](dictionary/README.md)及[代码来源](THIRD_PARTY_NOTICES.md)。
+## Build locally
 
-## 本地构建
-
-准备 GitHub Release 内解压后的 JSON。在 Node.js 22 或以上运行：
+Install dependencies with Node.js 22 or later, then build the test dictionary from the extracted JSON.
 
 ~~~sh
 npm ci
@@ -97,4 +60,5 @@ npm test
 npm run package
 ~~~
 
-从 Tomoshi SQLite 重做 JSON 时，先解压上游 .db.zst，再执行 python scripts/extract-dictionary.py /path/to/tomoshi-dict-open.db /path/to/extracted.json，最后执行 npm run build -- /path/to/extracted.json /path/to/tomoshi-vscode-dictionary.json 添加罗马字并构建扩展数据。
+The VSIX uses the same automatic dictionary downloads as the published lightweight package.
+

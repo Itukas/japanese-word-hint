@@ -1,0 +1,20 @@
+{
+  "Personal dictionary": "個人詞表",
+  "Japanese Word Hint is downloading the offline dictionary (about 84 MB).": "Japanese Word Hint 正在下載離線詞庫（約 84 MB）。",
+  "Verifying and unpacking the dictionary": "驗證並解壓縮詞庫",
+  "Retry Download": "重試下載",
+  "Japanese Word Hint is downloading Traditional Chinese definitions (about 31 MB).": "Japanese Word Hint 正在下載繁體中文釋義（約 31 MB）。",
+  "Traditional Chinese dictionary setup failed": "繁體中文詞庫準備失敗",
+  "Japanese Word Hint could not prepare Traditional Chinese definitions. Check your connection to GitHub and retry.": "Japanese Word Hint 無法準備繁體中文釋義。請檢查 GitHub 連線後重試。",
+  "Dictionary setup failed": "詞庫準備失敗",
+  "Japanese Word Hint could not prepare the offline dictionary. Check your connection to GitHub and retry.": "Japanese Word Hint 無法準備離線詞庫。請檢查 GitHub 連線後重試。",
+  "Could not update the editor menu": "更新編輯器選單失敗",
+  "Place the cursor on a word first.": "請先把游標放在一個單字上。",
+  "Added {0}": "已加入 {0}",
+  "Ignored {0}": "已忽略 {0}",
+  "No dictionary entry found near the cursor.": "游標附近沒有找到詞條。",
+  "Completion failed": "補全失敗",
+  "More homographs or homophones are available. Open the full entry from the context menu.": "還有其他同形或同音詞。可從右鍵選單查看完整詞條。",
+  "Hover lookup failed": "懸停查詞失敗",
+  "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint 離線詞庫已就緒。"
+}
