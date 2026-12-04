@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "日语单词本地补全与释义，支持假名、汉字、罗马字和日中英释义。",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",
@@ -155,6 +155,11 @@
         "command": "japaneseWordHint.showFullEntry",
         "title": "查看完整词条",
         "category": "Japanese Word Hint"
+      },
+      {
+        "command": "japaneseWordHint.downloadDictionary",
+        "title": "下载离线词库",
+        "category": "Japanese Word Hint"
       }
     ],
     "menus": {
@@ -189,6 +194,7 @@
     "@vscode/vsce": "4.1.1"
   },
   "dependencies": {
-    "wanakana": "5.3.1"
+    "wanakana": "5.3.1",
+    "yauzl": "3.4.0"
   }
 }

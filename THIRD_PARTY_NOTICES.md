@@ -13,3 +13,5 @@ the dictionary build. Its license is bundled with the dependency.
 
 Dictionary data bundled in the VSIX or distributed as JSON is licensed
 under CC BY-SA 4.0. See dictionary/README.md and its upstream notices.
+
+The extension uses yauzl (MIT) to read published dictionary data archives. Its license is bundled with the dependency.

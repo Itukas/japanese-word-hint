@@ -4,3 +4,5 @@ scripts/**
 test/**
 package-lock.json
 dictionary/sample.json
+dictionary/runtime/**
+dictionary/examples.json
