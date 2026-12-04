@@ -7,7 +7,7 @@
 
 ## 安装
 
-在 [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest) 下载 VSIX，然后在 VS Code 命令面板运行 **Extensions: Install from VSIX...**。词库已经包含在扩展内，可以离线使用。
+在 [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest) 下载 VSIX，然后在 VS Code 命令面板运行 **Extensions: Install from VSIX...**。轻量安装包会在扩展首次启用时从 GitHub 下载约 84 MB 的已校验词库数据并缓存 217,506 条词条，之后可离线补全和查词。首次下载中断时，可在命令面板运行 **Japanese Word Hint: 下载离线词库** 重试。需要首次安装也离线时，可使用 [v0.1.7 完整版](https://github.com/Itukas/japanese-word-hint/releases/tag/v0.1.7)。
 
 打开 Markdown、纯文本或 LaTeX 文档后输入：
 
