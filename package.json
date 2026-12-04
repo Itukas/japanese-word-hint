@@ -1,0 +1,167 @@
+{
+  "name": "japanese-word-hint",
+  "displayName": "Japanese Word Hint",
+  "description": "日语单词本地补全与释义，支持假名、汉字、罗马字和日中英释义。",
+  "version": "0.1.0",
+  "publisher": "Itukas",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "japanese",
+    "romaji",
+    "dictionary",
+    "autocomplete"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "homepage": "https://github.com/Itukas/japanese-word-hint",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Itukas/japanese-word-hint.git"
+  },
+  "scripts": {
+    "build": "node scripts/build-dictionary.js",
+    "test": "node --test",
+    "package": "vsce package --no-dependencies"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Japanese Word Hint",
+      "properties": {
+        "japaneseWordHint.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用日语补全和释义。"
+        },
+        "japaneseWordHint.completionEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用日语补全。"
+        },
+        "japaneseWordHint.hoverEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "悬停显示词条释义。"
+        },
+        "japaneseWordHint.romajiEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "输入罗马字也触发日语补全和查词。"
+        },
+        "japaneseWordHint.meaningLanguages": {
+          "type": "array",
+          "default": [
+            "jp",
+            "zh",
+            "en"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "jp",
+              "zh",
+              "en"
+            ],
+            "enumDescriptions": [
+              "日文",
+              "简体中文",
+              "英文"
+            ]
+          },
+          "description": "释义语言及显示顺序。空数组只显示单词、读音和词性。"
+        },
+        "japaneseWordHint.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "markdown",
+            "latex",
+            "plaintext"
+          ],
+          "description": "启用日语补全和悬停释义的 VS Code 语言 ID。"
+        },
+        "japaneseWordHint.minPrefixLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 2,
+          "description": "触发补全所需的最少字符数。"
+        },
+        "japaneseWordHint.maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100,
+          "description": "单次最多返回的候选数。"
+        },
+        "japaneseWordHint.userWords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "额外显示在补全词表中的自定义词。"
+        },
+        "japaneseWordHint.ignoredWords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "从补全和悬停释义中隐藏的词。"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "japaneseWordHint.addUserWord",
+        "title": "添加到个人词表",
+        "category": "Japanese Word Hint"
+      },
+      {
+        "command": "japaneseWordHint.ignoreWord",
+        "title": "忽略单词",
+        "category": "Japanese Word Hint"
+      },
+      {
+        "command": "japaneseWordHint.showFullEntry",
+        "title": "查看完整词条",
+        "category": "Japanese Word Hint"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "japaneseWordHint.showFullEntry",
+          "when": "japaneseWordHint.activeLanguage",
+          "group": "navigation@10"
+        },
+        {
+          "command": "japaneseWordHint.addUserWord",
+          "when": "japaneseWordHint.activeLanguage",
+          "group": "navigation@11"
+        },
+        {
+          "command": "japaneseWordHint.ignoreWord",
+          "when": "japaneseWordHint.activeLanguage",
+          "group": "navigation@12"
+        }
+      ]
+    }
+  },
+  "configurationDefaults": { "[markdown]": { "editor.quickSuggestions": true }, "[plaintext]": { "editor.quickSuggestions": true } },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "wanakana": "5.3.1"
+  }
+}

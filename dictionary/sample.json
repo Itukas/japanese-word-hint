@@ -1,0 +1,306 @@
+{
+  "format_version": 1,
+  "provenance": {
+    "repository": "https://github.com/tomoshi-app/tomoshi-dict-data",
+    "release": "v2026-11-16",
+    "asset": "https://github.com/tomoshi-app/tomoshi-dict-data/releases/download/v2026-11-16/tomoshi-dict-open.db.zst",
+    "sha256_zstd": "793d26a8963bff8b4dc39e83190d6f1608449f25aa5a8b5f9163c44e8c39b684",
+    "sha256_sqlite": "86d95f8f0760ce6cc8505c467c6b5613010a3ba8a0ea4c9e9427eb521f0e29bc",
+    "notice": "https://github.com/tomoshi-app/tomoshi-dict-data/blob/v2026-11-16/NOTICE.md",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fields": {
+      "id, word, reading, spellings, readings, common, pos, meaning_en": {
+        "table": "entries",
+        "credit": "JMdict © Electronic Dictionary Research and Development Group (EDRDG)",
+        "url": "https://www.edrdg.org/edrdg/licence.html"
+      },
+      "meaning_zh": {
+        "table": "zh_defs",
+        "credit": "Tomoshi (Y1Z), derived from JMdict © EDRDG"
+      },
+      "meaning_zh_tw": {
+        "table": "zh_defs_zhtw",
+        "credit": "Tomoshi (Y1Z), derived from JMdict © EDRDG"
+      },
+      "rank": {
+        "table": "freq_rank",
+        "credit": "Tomoshi (Y1Z), from JMdict priority markers © EDRDG"
+      },
+      "jlpt": {
+        "table": "vocab_jlpt",
+        "credit": "Jonathan Waller's JLPT Resources via stephenmk/yomitan-jlpt-vocab",
+        "url": "https://github.com/stephenmk/yomitan-jlpt-vocab"
+      },
+      "meaning_jp": {
+        "table": "jpn_defs",
+        "source_ja": {
+          "wiktionary": {
+            "credit": "Japanese Wiktionary contributors, via Wiktextract / kaikki.org",
+            "url": "https://ja.wiktionary.org",
+            "extractor": "https://kaikki.org/"
+          },
+          "llm": {
+            "credit": "Tomoshi (Y1Z), LLM-generated from JMdict glosses © EDRDG",
+            "url": "https://github.com/tomoshi-app/tomoshi-dict-data"
+          }
+        }
+      },
+      "romaji, romanizations": {
+        "tool": "WanaKana",
+        "url": "https://wanakana.com/",
+        "input": "JMdict kana readings"
+      }
+    },
+    "modifications": "Tomoshi SQLite definition tables joined by JMdict entry ID and serialized to JSON. Repeated gloss strings deduplicated and senses flattened by language. Primary spellings and compatible readings selected for completion; alternate forms and reading restrictions retained. Japanese definition ruby tokens, examples, and sense notes omitted. Romanizations generated from kana with WanaKana."
+  },
+  "stats": {
+    "ja": 217506,
+    "zh": 217506,
+    "zh_tw": 217506,
+    "en": 217506,
+    "all_four": 217506,
+    "jlpt": 7777,
+    "rank": 30162,
+    "entries": 217506,
+    "ja_sources": {
+      "llm": 146834,
+      "wiktionary": 70672
+    }
+  },
+  "entries": [
+    {
+      "id": "1000110",
+      "word": "ＣＤプレーヤー",
+      "reading": "シーディープレーヤー",
+      "spellings": [
+        "ＣＤプレーヤー",
+        "ＣＤプレイヤー"
+      ],
+      "readings": [
+        "シーディープレーヤー",
+        "シーディープレイヤー"
+      ],
+      "meaning_zh": [
+        "CD播放器；激光唱盘播放器"
+      ],
+      "meaning_zh_tw": [
+        "CD播放器；雷射唱盤播放器"
+      ],
+      "meaning_en": [
+        "CD player"
+      ],
+      "pos": [
+        "noun (common) (futsuumeishi)"
+      ],
+      "jlpt": null,
+      "common": true,
+      "rank": 22433,
+      "source_ja": "llm",
+      "reading_restrictions": {
+        "シーディープレーヤー": [
+          "ＣＤプレーヤー"
+        ],
+        "シーディープレイヤー": [
+          "ＣＤプレイヤー"
+        ]
+      },
+      "meaning_jp": [
+        "コンパクトディスクに記録された音声や音楽を再生する機器。"
+      ],
+      "romaji": "shiideiipureeyaa",
+      "romanizations": [
+        "shiideiipureeyaa",
+        "shiideiipureiyaa"
+      ]
+    },
+    {
+      "id": "1358280",
+      "word": "食べる",
+      "reading": "たべる",
+      "spellings": [
+        "食べる",
+        "喰べる"
+      ],
+      "readings": [
+        "たべる"
+      ],
+      "meaning_zh": [
+        "吃；食用",
+        "靠……生活；以……为生；依靠……维持生计"
+      ],
+      "meaning_zh_tw": [
+        "吃；食用",
+        "靠……生活；以……為生；依靠……維持生計"
+      ],
+      "meaning_en": [
+        "to eat",
+        "to live on (e.g. a salary)",
+        "to live off",
+        "to subsist on"
+      ],
+      "pos": [
+        "Ichidan verb",
+        "transitive verb"
+      ],
+      "jlpt": "N5",
+      "common": true,
+      "rank": 11726,
+      "source_ja": "wiktionary",
+      "search_only": [
+        "喰べる"
+      ],
+      "meaning_jp": [
+        "何かを、口から嚙んで飲み込む。食うの丁寧語",
+        "生計を立てる。くらす。飯を食う。",
+        "性的関係に持ち込む。性交する。また、口淫する。"
+      ],
+      "romaji": "taberu",
+      "romanizations": [
+        "taberu"
+      ]
+    },
+    {
+      "id": "1512670",
+      "word": "勉強",
+      "reading": "べんきょう",
+      "spellings": [
+        "勉強"
+      ],
+      "readings": [
+        "べんきょう"
+      ],
+      "meaning_zh": [
+        "学习；研究",
+        "勤奋；刻苦",
+        "经验；教训",
+        "折扣；优惠；降价"
+      ],
+      "meaning_zh_tw": [
+        "學習；研究",
+        "勤奮；刻苦",
+        "經驗；教訓",
+        "折扣；優惠；降價"
+      ],
+      "meaning_en": [
+        "study",
+        "diligence",
+        "working hard",
+        "experience",
+        "knowledge",
+        "lesson (for the future)",
+        "discount",
+        "price reduction"
+      ],
+      "pos": [
+        "noun (common) (futsuumeishi)",
+        "noun or participle which takes the aux. verb suru",
+        "transitive verb",
+        "intransitive verb"
+      ],
+      "jlpt": "N5",
+      "common": true,
+      "rank": 1395,
+      "source_ja": "wiktionary",
+      "meaning_jp": [
+        "学問や技術、芸能などを学ぶこと。",
+        "（やや古）努力すること。苦労すること。",
+        "経験を積むこと。知見や視野を広げること。",
+        "値引きすること。"
+      ],
+      "romaji": "benkyou",
+      "romanizations": [
+        "benkyou"
+      ]
+    },
+    {
+      "id": "1573370",
+      "word": "躊躇",
+      "reading": "ちゅうちょ",
+      "spellings": [
+        "躊躇"
+      ],
+      "readings": [
+        "ちゅうちょ"
+      ],
+      "meaning_zh": [
+        "犹豫；踌躇；迟疑"
+      ],
+      "meaning_zh_tw": [
+        "猶豫；躊躇；遲疑"
+      ],
+      "meaning_en": [
+        "hesitation",
+        "indecision",
+        "vacillation"
+      ],
+      "pos": [
+        "noun (common) (futsuumeishi)",
+        "noun or participle which takes the aux. verb suru",
+        "transitive verb",
+        "intransitive verb"
+      ],
+      "jlpt": null,
+      "common": true,
+      "rank": 20198,
+      "source_ja": "wiktionary",
+      "meaning_jp": [
+        "決心がつかず、迷うこと。",
+        "決心がつかず、迷う。"
+      ],
+      "romaji": "chuucho",
+      "romanizations": [
+        "chuucho"
+      ]
+    },
+    {
+      "id": "1583870",
+      "word": "平均",
+      "reading": "へいきん",
+      "spellings": [
+        "平均"
+      ],
+      "readings": [
+        "へいきん",
+        "へいぎん"
+      ],
+      "meaning_zh": [
+        "平均；平均值；均值",
+        "平衡；均衡；均势"
+      ],
+      "meaning_zh_tw": [
+        "平均；平均值；均值",
+        "平衡；均衡；均勢"
+      ],
+      "meaning_en": [
+        "average",
+        "mean",
+        "balance",
+        "equilibrium"
+      ],
+      "pos": [
+        "noun (common) (futsuumeishi)",
+        "noun or participle which takes the aux. verb suru",
+        "transitive verb",
+        "intransitive verb"
+      ],
+      "jlpt": "N3",
+      "common": true,
+      "rank": 465,
+      "source_ja": "wiktionary",
+      "meaning_jp": [
+        "複数のものに発生する数量などを、ならして揃え、一個あたりの数値を算出すること、又は、その算出された数。算術平均。",
+        "ある一定の計算手順に従って、データの各数値からデータ全体を均したような一つの数値を算出すること。又は、その算出された数。算術平均、幾何平均、調和平均、加重平均などの総称。",
+        "つりあいが取れていること。均衡。均整。バランス。",
+        "平均値を求める。",
+        "つりあいの取れた状態にする。"
+      ],
+      "romaji": "heikin",
+      "romanizations": [
+        "heikin",
+        "heigin"
+      ]
+    }
+  ],
+  "sample_only": true
+}
