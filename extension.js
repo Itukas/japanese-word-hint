@@ -7,11 +7,14 @@ const { shouldSuppress } = require('./lib/context');
 const { Dictionary, lookupKey, ROMAJI } = require('./lib/dictionary');
 const { completionPrefixes, lookupTargets } = require('./lib/input');
 const { conjugations } = require('./lib/conjugations');
-const { cacheDirectory, readInstalled, installDictionary } = require('./lib/dictionary-install');
+const { cacheDirectory, readInstalled, installDictionary, readTraditional, installTraditional } = require('./lib/dictionary-install');
+const { japanesePos } = require('./lib/part-of-speech');
 
 const SECTION = 'japaneseWordHint';
 const LANGUAGES = ['markdown', 'latex', 'plaintext'];
-const MEANING_LABELS = { jp: 'JP', zh: 'CN', en: 'EN' };
+const MEANING_LABELS = { jp: 'JP', zh: 'CN', 'zh-tw': 'TW', en: 'EN' };
+const DEFAULT_MEANINGS = ['jp', 'zh', 'en'];
+const { t } = vscode.l10n;
 
 
 function settings(uri) {
@@ -30,7 +33,7 @@ function settings(uri) {
         return value === 0 ? Infinity : value;
     };
     const languages = config.get('languages', LANGUAGES);
-    const selected = config.get('meaningLanguages', Object.keys(MEANING_LABELS));
+    const selected = config.get('meaningLanguages', DEFAULT_MEANINGS);
     return {
         enabled: config.get('enabled', true),
         completionEnabled: config.get('completionEnabled', true),
@@ -38,7 +41,7 @@ function settings(uri) {
         romajiEnabled: config.get('romajiEnabled', true),
         showConjugations: config.get('showConjugations', false),
         languages: Array.isArray(languages) ? languages : LANGUAGES,
-        meanings: Array.isArray(selected) ? [...new Set(selected)].filter(key => Object.hasOwn(MEANING_LABELS, key)) : Object.keys(MEANING_LABELS),
+        meanings: Array.isArray(selected) ? [...new Set(selected)].filter(key => Object.hasOwn(MEANING_LABELS, key)) : DEFAULT_MEANINGS,
         completionMeaningLimit: meaningLimit('completionMeaningLimit', 1),
         hoverMeaningLimit: meaningLimit('hoverMeaningLimit', 6),
         minPrefixLength: bounded('minPrefixLength', 2, 10),
@@ -62,10 +65,10 @@ function shortened(text, limit) {
 function readingAndPos(entry) {
     const kana = entry.reading === entry.word ? undefined : entry.reading;
     const reading = [kana, entry.romaji].filter(Boolean).join(' / ');
-    return [reading, entry.pos?.join('・')].filter(Boolean).join(' · ');
+    return [reading, entry.pos?.map(japanesePos).join('・')].filter(Boolean).join(' · ');
 }
 
-function writeMeaningsAndExample(markdown, entry, examples, languages, limit, chars) {
+function writeMeaningsAndExample(markdown, entry, examples, traditional, languages, limit, chars) {
     const example = entry.id && languages.length ? examples[entry.id] : undefined;
     if (example) {
         if (markdown.value) markdown.appendMarkdown('\n\n');
@@ -74,7 +77,7 @@ function writeMeaningsAndExample(markdown, entry, examples, languages, limit, ch
 
     let separateFromHeading = true;
     for (const language of languages) {
-        const definitions = entry['meaning_' + language];
+        const definitions = language === 'zh-tw' ? traditional?.[entry.id] : entry['meaning_' + language];
         if (!definitions?.length) continue;
         if (markdown.value) markdown.appendMarkdown(separateFromHeading ? '\n\n' : '  \n');
         markdown.appendMarkdown('**' + MEANING_LABELS[language] + '** ');
@@ -95,7 +98,7 @@ function writeConjugations(markdown, entry, config) {
     }
 }
 
-function writeEntry(markdown, entry, examples, config, full = false) {
+function writeEntry(markdown, entry, examples, traditional, config, full = false) {
     markdown.appendMarkdown('**');
     markdown.appendText(entry.word);
     markdown.appendMarkdown('**');
@@ -106,9 +109,9 @@ function writeEntry(markdown, entry, examples, config, full = false) {
     }
     if (entry.userWord) {
         markdown.appendMarkdown('\n\n');
-        markdown.appendText('个人词表');
+        markdown.appendText(t('Personal dictionary'));
     }
-    writeMeaningsAndExample(markdown, entry, examples, config.meanings, full ? Infinity : config.hoverMeaningLimit, full ? Infinity : 600);
+    writeMeaningsAndExample(markdown, entry, examples, traditional, config.meanings, full ? Infinity : config.hoverMeaningLimit, full ? Infinity : 600);
     writeConjugations(markdown, entry, config);
 }
 
@@ -116,7 +119,7 @@ function userEntry(word) {
     return { word, userWord: true };
 }
 
-async function completions(document, position, token, { dictionary, examples }) {
+async function completions(document, position, token, { dictionary, examples }, traditional) {
     const config = settings(document.uri);
     if (!config.enabled || !config.completionEnabled || !config.languages.includes(document.languageId)) return [];
     const line = document.lineAt(position).text;
@@ -141,8 +144,8 @@ async function completions(document, position, token, { dictionary, examples }) 
             const label = { label: entry.word, description: entry.reading === entry.word ? undefined : entry.reading };
             const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Text);
             const documentation = new vscode.MarkdownString();
-            if (entry.userWord) documentation.appendText('个人词表');
-            writeMeaningsAndExample(documentation, entry, examples, config.meanings, config.completionMeaningLimit, 400);
+            if (entry.userWord) documentation.appendText(t('Personal dictionary'));
+            writeMeaningsAndExample(documentation, entry, examples, traditional, config.meanings, config.completionMeaningLimit, 400);
             writeConjugations(documentation, entry, config);
             if (documentation.value) item.documentation = documentation;
             item.detail = readingAndPos(entry);
@@ -187,7 +190,10 @@ async function activate(context) {
     let resources;
     let pending;
     let attempted = false;
-    let activeDownload;
+    const activeDownloads = new Set();
+    let traditional;
+    let traditionalPending;
+    let traditionalAttempted = false;
     const bundledDirectory = path.join(__dirname, 'dictionary');
     const storage = context.globalStorageUri.fsPath;
 
@@ -206,22 +212,63 @@ async function activate(context) {
             if (error.code !== 'ENOENT') throw error;
         }
 
-        return vscode.window.withProgress({
-            location: vscode.ProgressLocation.Notification,
-            title: 'Japanese Word Hint 正在下载离线词库（约 84 MB）',
-            cancellable: true,
-        }, async (progress, token) => {
-            const abort = new AbortController();
-            activeDownload = abort;
-            const cancellation = token.onCancellationRequested(() => abort.abort());
-            if (token.isCancellationRequested) abort.abort();
-            try {
-                return await installDictionary(storage, abort.signal, update => progress.report(update));
-            } finally {
-                activeDownload = undefined;
-                cancellation.dispose();
-            }
-        });
+        return withDownload(
+            t('Japanese Word Hint is downloading the offline dictionary (about 84 MB).'),
+            installDictionary
+        );
+    }
+
+    function withDownload(title, install) {
+        return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title, cancellable: true },
+            async (progress, token) => {
+                const abort = new AbortController();
+                activeDownloads.add(abort);
+                const cancellation = token.onCancellationRequested(() => abort.abort());
+                if (token.isCancellationRequested) abort.abort();
+                try {
+                    return await install(storage, abort.signal, update => progress.report(update),
+                        () => progress.report({ message: t('Verifying and unpacking the dictionary') }));
+                } finally {
+                    activeDownloads.delete(abort);
+                    cancellation.dispose();
+                }
+            });
+    }
+
+    function handleDownloadFailure(operation, message, retry) {
+        return error => {
+            report(operation, error);
+            if (error.name === 'AbortError') return;
+            const retryLabel = t('Retry Download');
+            void vscode.window.showWarningMessage(message, retryLabel).then(choice => {
+                if (choice === retryLabel) void retry();
+            });
+        };
+    }
+
+    function startTraditional() {
+        if (traditional) return Promise.resolve(traditional);
+        if (traditionalPending) return traditionalPending;
+        traditionalAttempted = true;
+        traditionalPending = readTraditional(storage).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+            return withDownload(
+                t('Japanese Word Hint is downloading Traditional Chinese definitions (about 31 MB).'),
+                installTraditional
+            );
+        }).then(glosses => { traditional = glosses; return glosses; })
+            .catch(handleDownloadFailure(
+                t('Traditional Chinese dictionary setup failed'),
+                t('Japanese Word Hint could not prepare Traditional Chinese definitions. Check your connection to GitHub and retry.'),
+                startTraditional
+            )).finally(() => { traditionalPending = undefined; });
+        return traditionalPending;
+    }
+
+    function maybeStartTraditional(uri) {
+        if (traditionalAttempted) return;
+        const config = settings(uri);
+        if (config.enabled && config.meanings.includes('zh-tw')) void startTraditional();
     }
 
     function startDictionary() {
@@ -231,23 +278,19 @@ async function activate(context) {
         pending = prepareDictionary().then(({ directory, examples }) => {
             resources = { dictionary: new Dictionary(path.join(directory, 'runtime')), examples };
             return resources;
-        }).catch(error => {
-            report('词库准备失败', error);
-            if (error.name !== 'AbortError') {
-                void vscode.window.showWarningMessage(
-                    'Japanese Word Hint 无法准备词库。请检查 GitHub 连接后重试。',
-                    '重试下载'
-                ).then(choice => {
-                    if (choice === '重试下载') void startDictionary();
-                });
-            }
-            return undefined;
-        }).finally(() => { pending = undefined; });
+        }).catch(handleDownloadFailure(
+            t('Dictionary setup failed'),
+            t('Japanese Word Hint could not prepare the offline dictionary. Check your connection to GitHub and retry.'),
+            startDictionary
+        )).finally(() => { pending = undefined; });
         return pending;
     }
 
     if (settings(vscode.window.activeTextEditor?.document.uri).enabled) void startDictionary();
-    context.subscriptions.push({ dispose: () => activeDownload?.abort() });
+    maybeStartTraditional(vscode.window.activeTextEditor?.document.uri);
+    context.subscriptions.push({ dispose: () => {
+        for (const download of activeDownloads) download.abort();
+    } });
 
     const syncMenu = () => {
         const editor = vscode.window.activeTextEditor;
@@ -255,7 +298,10 @@ async function activate(context) {
         return vscode.commands.executeCommand('setContext', SECTION + '.activeLanguage',
             Boolean(editor && config.enabled && config.languages.includes(editor.document.languageId)));
     };
-    const updateActive = () => void syncMenu().then(undefined, error => report('更新菜单失败', error));
+    const updateActive = () => {
+        maybeStartTraditional(vscode.window.activeTextEditor?.document.uri);
+        void syncMenu().then(undefined, error => report(t('Could not update the editor menu'), error));
+    };
     updateActive();
 
     async function updateWords(key) {
@@ -269,14 +315,14 @@ async function activate(context) {
         const word = editor.selection.isEmpty
             ? targets.at(-1)?.text
             : editor.document.getText(editor.selection).trim();
-        if (!word || /[\r\n]/u.test(word)) return vscode.window.showInformationMessage('请先把光标放在一个单词上。');
+        if (!word || /[\r\n]/u.test(word)) return vscode.window.showInformationMessage(t('Place the cursor on a word first.'));
         const global = vscode.workspace.getConfiguration(SECTION);
         const stored = global.inspect(key)?.globalValue;
         const values = Array.isArray(stored) ? stored : [];
         if (!values.some(item => typeof item === 'string' && lookupKey(item) === lookupKey(word))) {
             await global.update(key, [...values, word], vscode.ConfigurationTarget.Global);
         }
-        return vscode.window.showInformationMessage((key === 'userWords' ? '已添加 ' : '已忽略 ') + word);
+        return vscode.window.showInformationMessage(key === 'userWords' ? t('Added {0}', word) : t('Ignored {0}', word));
     }
 
     async function showFull() {
@@ -284,14 +330,17 @@ async function activate(context) {
         if (!editor) return;
         const { document, selection } = editor;
         const config = settings(document.uri);
-        const data = await startDictionary();
+        const [data] = await Promise.all([
+            startDictionary(),
+            config.meanings.includes('zh-tw') ? startTraditional() : undefined,
+        ]);
         if (!data) return;
         const hit = await findNear(document, selection.active, config, data.dictionary);
-        if (!hit) return vscode.window.showInformationMessage('光标附近没有找到词条。');
+        if (!hit) return vscode.window.showInformationMessage(t('No dictionary entry found near the cursor.'));
         const markdown = new vscode.MarkdownString();
         hit.entries.forEach((entry, index) => {
             if (index) markdown.appendMarkdown('\n\n---\n\n');
-            writeEntry(markdown, entry, data.examples, config, true);
+            writeEntry(markdown, entry, data.examples, traditional, config, true);
         });
         const page = await vscode.workspace.openTextDocument({ language: 'markdown', content: markdown.value });
         await vscode.window.showTextDocument(page, { preview: true });
@@ -307,9 +356,9 @@ async function activate(context) {
         vscode.languages.registerCompletionItemProvider(completionSelector, {
             async provideCompletionItems(document, position, token) {
                 try {
-                    return resources ? await completions(document, position, token, resources) : [];
+                    return resources ? await completions(document, position, token, resources, traditional) : [];
                 } catch (error) {
-                    report('补全失败', error);
+                    report(t('Completion failed'), error);
                     return [];
                 }
             }
@@ -325,15 +374,15 @@ async function activate(context) {
                     const markdown = new vscode.MarkdownString();
                     hit.entries.slice(0, 3).forEach((entry, index) => {
                         if (index) markdown.appendMarkdown('\n\n---\n\n');
-                        writeEntry(markdown, entry, resources.examples, config);
+                        writeEntry(markdown, entry, resources.examples, traditional, config);
                     });
                     if (hit.entries.length > 3) {
                         markdown.appendMarkdown('\n\n');
-                        markdown.appendText('还有其他同形或同音词。可从右键菜单查看完整词条。');
+                        markdown.appendText(t('More homographs or homophones are available. Open the full entry from the context menu.'));
                     }
                     return new vscode.Hover(markdown, new vscode.Range(position.line, hit.target.start, position.line, hit.target.end));
                 } catch (error) {
-                    report('悬停释义失败', error);
+                    report(t('Hover lookup failed'), error);
                     return undefined;
                 }
             }
@@ -342,7 +391,11 @@ async function activate(context) {
         vscode.commands.registerCommand(SECTION + '.ignoreWord', () => updateWords('ignoredWords')),
         vscode.commands.registerCommand(SECTION + '.showFullEntry', showFull),
         vscode.commands.registerCommand(SECTION + '.downloadDictionary', async () => {
-            if (await startDictionary()) vscode.window.showInformationMessage('Japanese Word Hint 离线词库已就绪。');
+            const wantsTraditional = settings(vscode.window.activeTextEditor?.document.uri).meanings.includes('zh-tw');
+            const [data, extra] = await Promise.all([startDictionary(), wantsTraditional ? startTraditional() : undefined]);
+            if (data && (!wantsTraditional || extra)) {
+                vscode.window.showInformationMessage(t('Japanese Word Hint offline dictionary is ready.'));
+            }
         })
     );
 }

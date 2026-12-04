@@ -1,0 +1,20 @@
+{
+  "Personal dictionary": "ユーザー辞書",
+  "Japanese Word Hint is downloading the offline dictionary (about 84 MB).": "Japanese Word Hint のオフライン辞書（約 84 MB）をダウンロードしています。",
+  "Verifying and unpacking the dictionary": "辞書データの検証と展開",
+  "Retry Download": "ダウンロードを再試行",
+  "Japanese Word Hint is downloading Traditional Chinese definitions (about 31 MB).": "Japanese Word Hint の繁体字中国語の語義（約 31 MB）をダウンロードしています。",
+  "Traditional Chinese dictionary setup failed": "繁体字中国語辞書の準備に失敗しました",
+  "Japanese Word Hint could not prepare Traditional Chinese definitions. Check your connection to GitHub and retry.": "Japanese Word Hint の繁体字中国語の語義を準備できませんでした。GitHub への接続を確認して再試行してください。",
+  "Dictionary setup failed": "辞書の準備に失敗しました",
+  "Japanese Word Hint could not prepare the offline dictionary. Check your connection to GitHub and retry.": "Japanese Word Hint のオフライン辞書を準備できませんでした。GitHub への接続を確認して再試行してください。",
+  "Could not update the editor menu": "エディターのメニューを更新できませんでした",
+  "Place the cursor on a word first.": "先に単語の上にカーソルを置いてください。",
+  "Added {0}": "{0} を追加しました",
+  "Ignored {0}": "{0} を非表示にしました",
+  "No dictionary entry found near the cursor.": "カーソル付近に辞書項目がありません。",
+  "Completion failed": "補完に失敗しました",
+  "More homographs or homophones are available. Open the full entry from the context menu.": "ほかにも同形語・同音語があります。コンテキストメニューから辞書項目をすべて表示できます。",
+  "Hover lookup failed": "ホバー検索に失敗しました",
+  "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint のオフライン辞書が利用可能になりました。"
+}
