@@ -21,6 +21,27 @@
 
 按 Tab 或 Enter 接受候选。可用 Ctrl+Space 手动打开补全列表。右键菜单可打开完整词条、添加个人词或忽略某个词。和本地参考扩展一致，补全按词频等级优先，其次按词长；引号、网址、Markdown 代码与 LaTeX 数学等区域沿用原有触发限制。日文连续文本使用词语分段辅助查找，复合词与活用形式的命中取决于词典收录及分段结果。
 
+## 可选英文词典
+
+从本机 English Word Hint 0.4.1 扩展的 `hint_data` 文件夹读取 a–z JSON 分片。在 PowerShell 中运行：
+
+~~~powershell
+npm ci
+npm run build:english -- "$env:USERPROFILE\.vscode\extensions\wushuaibuaa.autocomplete-english-word-0.4.1\hint_data" "$env:LOCALAPPDATA\JapaneseWordHint\english-0.4.1" english-word-hint-0.4.1
+~~~
+
+在 VS Code 用户设置中，将 `japaneseWordHint.englishDictionarySource` 指向构建目录的绝对路径，并勾选 `japaneseWordHint.englishEnabled`。在纯文本中输入英文前缀或悬停在单词上即可使用。候选右侧显示可用音标，接受候选只插入词头。查词保留原始释义和用法，优先显示大小写完全匹配的同形词。日英可以同时使用，共用编辑器语言列表、最短前缀、补全和悬停开关。
+
+| 英文设置 | 默认值 | 作用 |
+| --- | --- | --- |
+| `japaneseWordHint.englishEnabled` | `false` | 启用英文查词及按需下载。关闭会取消下载并释放内存缓存，已校验的磁盘文件可复用。 |
+| `japaneseWordHint.englishMaxResults` | `20` | 每次最多显示的英文候选数，范围 1–1000。 |
+| `japaneseWordHint.englishShowPhonetics` | `true` | 在候选右侧显示可用音标。 |
+| `japaneseWordHint.englishDictionarySource` | — | 本机构建目录的绝对路径，或已获再分发许可的英文清单 HTTPS 地址。 |
+| `japaneseWordHint.englishManifestSha256` | — | 构建输出的清单 SHA256，HTTPS 来源必填。 |
+
+获得再分发许可的词库可将 `manifest.json` 和 a–z GZIP 分片放在同一个独立的版本化 Release 中。扩展只下载清单和实际查找的字母分片，校验分片的大小和 SHA256 后可离线复用。手动取消下载后，关闭再开启英文设置即可重试。上游说明当前数据包含 Oxford 词典内容，公开再分发许可未获确认，因此此词库仅提供本地导入。参见[英文词库授权声明](THIRD_PARTY_NOTICES.md#optional-english-dictionary)。
+
 ## 设置
 
 扩展界面跟随 VS Code 的显示语言，支持简体中文和日文，其他语言使用英文。词性始终使用日文，例如「一段動詞・自動詞」「ラ行五段動詞・他動詞」「形容詞」。释义语言由下方设置独立控制。
@@ -32,7 +53,7 @@
 | 配置项 | 默认值 | 作用 |
 | --- | --- | --- |
 | `japaneseWordHint.enabled` | `true` | 扩展总开关。关闭后，日语补全、悬停释义及右键词典菜单停用。 |
-| `japaneseWordHint.completionEnabled` | `true` | 单独控制日语补全。关闭后仍可悬停查词。 |
+| `japaneseWordHint.completionEnabled` | `true` | 控制词典补全。关闭后仍可悬停查词。 |
 | `japaneseWordHint.hoverEnabled` | `true` | 单独控制鼠标悬停释义。关闭后仍可使用补全和右键菜单的「查看完整词条」。 |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | 扩展启用的 VS Code 编辑器语言 ID。可加入 `java`、`python` 等。此数组是完整列表，添加一种语言时要一并保留仍需启用的语言。空数组停用本扩展的补全、悬停和右键词典菜单。 |
 

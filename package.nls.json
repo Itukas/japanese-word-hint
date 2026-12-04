@@ -1,14 +1,14 @@
 {
   "description": "Offline Japanese autocomplete and definitions with kana, kanji, and romaji.",
-  "enabled": "Enable Japanese completion and dictionary lookup.",
-  "completionEnabled": "Enable Japanese completion.",
+  "enabled": "Enable the Japanese Word Hint extension.",
+  "completionEnabled": "Enable dictionary completion.",
   "hoverEnabled": "Show dictionary definitions on hover.",
   "romajiEnabled": "Enable completion and lookup from romaji input.",
   "showConjugations": "Show Japanese conjugations for supported verbs and adjectives, such as dictionary, causative, and te forms.",
   "meaningLanguages": "Definition languages in display order. An empty list hides definitions and examples.",
   "completionMeaningLimit": "Maximum definitions per language in completion details. Set to 0 to show all.",
   "hoverMeaningLimit": "Maximum definitions per language on hover. Set to 0 to show all.",
-  "languages": "VS Code language IDs that enable Japanese completion and hover lookup.",
+  "languages": "VS Code language IDs that enable completion and hover lookup.",
   "minPrefixLength": "Minimum number of typed characters before completion is offered.",
   "maxResults": "Maximum number of completion suggestions per request.",
   "userWords": "Custom words that appear in Japanese completion and lookup.",
@@ -19,5 +19,10 @@
   "command.addUserWord": "Add to Personal Dictionary",
   "command.ignoreWord": "Ignore Word",
   "command.showFullEntry": "Show Full Entry",
-  "command.downloadDictionary": "Download Offline Dictionary"
+  "command.downloadDictionary": "Download Offline Dictionary",
+  "englishEnabled": "Enable the optional English dictionary for completion and hover.",
+  "englishMaxResults": "Maximum number of English completion suggestions per request.",
+  "englishShowPhonetics": "Show English phonetics beside the headword in the suggestion list.",
+  "englishDictionarySource": "Absolute path to a local English dictionary folder, or HTTPS URL of an authorized English manifest. An empty value disables the English data source.",
+  "englishManifestSha256": "SHA256 of the English manifest, required for HTTPS sources."
 }

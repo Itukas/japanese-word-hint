@@ -14,6 +14,27 @@ Download the VSIX from [GitHub Releases](https://github.com/Itukas/japanese-word
 
 In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食べる. Tassha, tassya, and tasshya can all find 達者. Accept a suggestion with Tab or Enter, or press Ctrl+Space to open the list. Hover to see definitions, or use the editor context menu to show the full entry, add a personal word, or ignore a word.
 
+## Optional English dictionary
+
+Build a local dictionary from the installed English Word Hint 0.4.1 extension's a–z files.
+
+~~~sh
+npm ci
+npm run build:english -- "/path/to/hint_data" "/path/to/new/english-dictionary" english-word-hint-0.4.1
+~~~
+
+In VS Code User Settings, set `japaneseWordHint.englishDictionarySource` to the output folder's absolute path and check **English Enabled**. Try an English prefix in plain text or hover over a complete word. English and Japanese can run together. Completion inserts the headword and shows available phonetics beside it. Lookup keeps the original definitions and usage, with exact casing preferred among homographs. Both dictionaries share the language list, minimum prefix and completion and hover switches.
+
+| English setting | Default | Details |
+| --- | --- | --- |
+| `japaneseWordHint.englishEnabled` | `false` | Enables English lookup and on-demand downloads. Disabling it cancels downloads and releases the in-memory cache. Verified files stay available for reuse. |
+| `japaneseWordHint.englishMaxResults` | `20` | Maximum English suggestions per request, 1–1,000. |
+| `japaneseWordHint.englishShowPhonetics` | `true` | Show available phonetics beside suggestions. |
+| `japaneseWordHint.englishDictionarySource` | — | Absolute local build folder or HTTPS URL of an authorized English manifest. |
+| `japaneseWordHint.englishManifestSha256` | — | SHA256 printed by the build, required for HTTPS. |
+
+For redistributable data, host `manifest.json` and the a–z GZIP assets together in an independent, versioned release. Downloads fetch the manifest and requested letters only, check each shard's size and SHA256, and reuse verified files offline. To retry after cancelling, turn **English Enabled** off and back on. The English Word Hint data is available through local import because upstream identifies Oxford content and public redistribution permission could not be verified. See the [English data notice](THIRD_PARTY_NOTICES.md#optional-english-dictionary).
+
 ## Settings
 
 Open VS Code Settings and search for **Japanese Word Hint**. To edit JSON directly, run **Preferences: Open User Settings (JSON)**. Use the workspace's .vscode/settings.json for project-specific values.
@@ -21,7 +42,7 @@ Open VS Code Settings and search for **Japanese Word Hint**. To edit JSON direct
 | Setting | Default | Details |
 | --- | --- | --- |
 | `japaneseWordHint.enabled` | `true` | Enable the extension's automatic completion, hover lookup, and context menu. |
-| `japaneseWordHint.completionEnabled` | `true` | Enable Japanese completion. |
+| `japaneseWordHint.completionEnabled` | `true` | Enable dictionary completion. |
 | `japaneseWordHint.hoverEnabled` | `true` | Show definitions on hover. The full-entry command is available separately. |
 | `japaneseWordHint.romajiEnabled` | `true` | Enable romaji completion and lookup. Kana and kanji remain available when disabled. |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | VS Code language IDs that enable completion, hover, and the context menu. Supply the complete list when adding Java or another language. |

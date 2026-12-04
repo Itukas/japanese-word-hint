@@ -5,7 +5,8 @@ const { stat } = require('node:fs/promises');
 const vscode = require('vscode');
 const { shouldSuppress } = require('./lib/context');
 const { Dictionary, lookupKey, ROMAJI } = require('./lib/dictionary');
-const { completionPrefixes, lookupTargets } = require('./lib/input');
+const { completionPrefixes, lookupTargets, englishTarget } = require('./lib/input');
+const { EnglishDictionary, englishKey } = require('./lib/english-dictionary');
 const { conjugations } = require('./lib/conjugations');
 const { cacheDirectory, readInstalled, installDictionary } = require('./lib/dictionary-install');
 const { japanesePos } = require('./lib/part-of-speech');
@@ -40,6 +41,9 @@ function settings(uri) {
         completionEnabled: config.get('completionEnabled', true),
         hoverEnabled: config.get('hoverEnabled', true),
         romajiEnabled: config.get('romajiEnabled', true),
+        englishEnabled: config.get('englishEnabled', false),
+        englishMaxResults: bounded('englishMaxResults', 20, 1000),
+        englishShowPhonetics: config.get('englishShowPhonetics', true),
         showConjugations: config.get('showConjugations', false),
         languages: Array.isArray(languages) ? languages : LANGUAGES,
         meanings: meanings.length || selected.length === 0 ? meanings : DEFAULT_MEANINGS,
@@ -106,6 +110,10 @@ function writeEntry(markdown, entry, examples, config, full = false) {
     markdown.appendMarkdown('**');
     markdown.appendText(entry.word);
     markdown.appendMarkdown('**');
+    if (entry.english) {
+        writeEnglishDetails(markdown, entry, full ? Infinity : config.hoverMeaningLimit);
+        return;
+    }
     const detail = readingAndPos(entry);
     if (detail) {
         markdown.appendMarkdown('  \n');
@@ -117,6 +125,15 @@ function writeEntry(markdown, entry, examples, config, full = false) {
     }
     writeMeaningsAndExample(markdown, entry, examples, config.meanings, full ? Infinity : config.hoverMeaningLimit, full ? Infinity : 600);
     writeConjugations(markdown, entry, config);
+}
+
+function writeEnglishDetails(markdown, entry, limit) {
+    const { set, senses } = entry.english;
+    for (const text of [set, ...senses.slice(0, limit).flatMap(({ desc, usage }) => [desc, usage])]) {
+        if (!text) continue;
+        if (markdown.value) markdown.appendMarkdown('\n\n');
+        markdown.appendText(text);
+    }
 }
 
 function userEntry(word) {
@@ -167,6 +184,31 @@ async function completions(document, position, token, { dictionary, examples }) 
     return new vscode.CompletionList([], true);
 }
 
+async function englishCompletions(document, position, config, token, search) {
+    const line = document.lineAt(position).text;
+    if (!config.englishEnabled || excluded(document, position, line)) return [];
+    const target = englishTarget(line, position.character, true);
+    if (!target || [...target.text].length < config.minPrefixLength || config.ignoredWords.has(lookupKey(target.text))) return [];
+    const matches = await search(target.text, false, token);
+    const entries = matches.filter(({ entry }) => !config.ignoredWords.has(lookupKey(entry.word)));
+    const range = new vscode.Range(position.translate(0, -target.text.length), position);
+    const key = englishKey(target.text);
+    return entries.slice(0, config.englishMaxResults).map(({ entry }, index) => {
+        const item = new vscode.CompletionItem({
+            label: entry.word,
+            description: config.englishShowPhonetics ? entry.phonetic : undefined
+        }, vscode.CompletionItemKind.Text);
+        const documentation = new vscode.MarkdownString();
+        writeEnglishDetails(documentation, entry, config.completionMeaningLimit);
+        if (documentation.value) item.documentation = documentation;
+        item.filterText = target.text + englishKey(entry.word).slice(key.length);
+        item.insertText = entry.word;
+        item.range = range;
+        item.sortText = '~' + String(index).padStart(4, '0');
+        return item;
+    });
+}
+
 async function findNear(document, position, config, dictionary, token) {
     const line = document.lineAt(position).text;
     if (excluded(document, position, line)) return undefined;
@@ -184,6 +226,21 @@ async function findNear(document, position, config, dictionary, token) {
     return undefined;
 }
 
+async function findEnglishNear(document, position, config, token, search) {
+    const line = document.lineAt(position).text;
+    if (!config.englishEnabled || excluded(document, position, line)) return undefined;
+    const target = englishTarget(line, position.character);
+    if (!target || config.ignoredWords.has(lookupKey(target.text))) return undefined;
+    const matches = await search(target.text, true, token);
+    return matches.length ? { entries: matches.map(({ entry }) => entry), target } : undefined;
+}
+
+function combinedHit(japanese, english) {
+    if (!japanese || !english) return japanese ?? english;
+    if (japanese.target.start !== english.target.start || japanese.target.end !== english.target.end) return japanese;
+    return { target: japanese.target, entries: [...english.entries, ...japanese.entries] };
+}
+
 async function activate(context) {
     // Match language-specific providers at the same priority, so their suggestions
     // do not prevent this provider from running. Settings still gate each request.
@@ -197,6 +254,58 @@ async function activate(context) {
     const activeDownloads = new Set();
     const bundledDirectory = path.join(__dirname, 'dictionary');
     const storage = context.globalStorageUri.fsPath;
+    let english;
+
+    function clearEnglish() {
+        english?.abort.abort();
+        english = undefined;
+    }
+
+    function downloadEnglish(operation, lifetime) {
+        // Cancellation detaches this dictionary instance until the user re-enables it.
+        return vscode.window.withProgress({
+            location: vscode.ProgressLocation.Notification,
+            title: t('Japanese Word Hint is downloading English dictionary data.'),
+            cancellable: true
+        }, async (progress, token) => {
+            const cancellation = token.onCancellationRequested(() => lifetime.abort());
+            if (token.isCancellationRequested) lifetime.abort();
+            try {
+                lifetime.signal.throwIfAborted();
+                return await operation(lifetime.signal, update => progress.report(update));
+            } finally {
+                cancellation.dispose();
+            }
+        });
+    }
+
+    async function searchEnglish(value, exact, token) {
+        if (token?.isCancellationRequested) return [];
+        const config = vscode.workspace.getConfiguration(SECTION);
+        if (!config.get('englishEnabled', false)) return [];
+        const source = config.get('englishDictionarySource', '').trim();
+        if (!source) return [];
+        try {
+            if (!english) {
+                const abort = new AbortController();
+                const dictionary = new EnglishDictionary({
+                    source,
+                    manifestHash: config.get('englishManifestSha256', '').trim(),
+                    storage,
+                    signal: abort.signal,
+                    withProgress: operation => downloadEnglish(operation, abort)
+                });
+                english = { abort, dictionary };
+            }
+            const { abort, dictionary } = english;
+            if (abort.signal.aborted) return [];
+            const matches = await dictionary.search(value, exact);
+            return abort.signal.aborted || token?.isCancellationRequested ? [] : matches;
+        } catch (error) {
+            if (error.name !== 'AbortError') report(t('English dictionary lookup failed'), error);
+            return [];
+        }
+    }
 
     async function prepareDictionary() {
         if (await stat(path.join(bundledDirectory, 'runtime', 'manifest.json')).then(() => true, error => {
@@ -265,6 +374,7 @@ async function activate(context) {
     if (settings(vscode.window.activeTextEditor?.document.uri).enabled) void startDictionary();
     context.subscriptions.push({ dispose: () => {
         for (const download of activeDownloads) download.abort();
+        clearEnglish();
     } });
 
     const syncMenu = () => {
@@ -286,8 +396,9 @@ async function activate(context) {
         const config = settings(editor.document.uri);
         if (excluded(editor.document, position, line)) return;
         const targets = lookupTargets(line, position.character, config.romajiEnabled);
+        const target = targets.at(-1) ?? (config.englishEnabled ? englishTarget(line, position.character) : undefined);
         const word = editor.selection.isEmpty
-            ? targets.at(-1)?.text
+            ? target?.text
             : editor.document.getText(editor.selection).trim();
         if (!word || /[\r\n]/u.test(word)) return vscode.window.showInformationMessage(t('Place the cursor on a word first.'));
         const global = vscode.workspace.getConfiguration(SECTION);
@@ -304,14 +415,17 @@ async function activate(context) {
         if (!editor) return;
         const { document, selection } = editor;
         const config = settings(document.uri);
-        const data = await startDictionary();
-        if (!data) return;
-        const hit = await findNear(document, selection.active, config, data.dictionary);
+        if (!config.enabled) return;
+        const [data, englishHit] = await Promise.all([
+            startDictionary(),
+            findEnglishNear(document, selection.active, config, undefined, searchEnglish)
+        ]);
+        const hit = combinedHit(data && await findNear(document, selection.active, config, data.dictionary), englishHit);
         if (!hit) return vscode.window.showInformationMessage(t('No dictionary entry found near the cursor.'));
         const markdown = new vscode.MarkdownString();
         hit.entries.forEach((entry, index) => {
             if (index) markdown.appendMarkdown('\n\n---\n\n');
-            writeEntry(markdown, entry, data.examples, config, true);
+            writeEntry(markdown, entry, data?.examples, config, true);
         });
         const page = await vscode.workspace.openTextDocument({ language: 'markdown', content: markdown.value });
         await vscode.window.showTextDocument(page, { preview: true });
@@ -321,13 +435,26 @@ async function activate(context) {
         vscode.window.onDidChangeActiveTextEditor(updateActive),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration(SECTION)) updateActive();
+            if (['englishEnabled', 'englishDictionarySource', 'englishManifestSha256', 'enabled']
+                .some(key => event.affectsConfiguration(SECTION + '.' + key))) clearEnglish();
             if (event.affectsConfiguration(SECTION + '.enabled') && !attempted &&
                 settings(vscode.window.activeTextEditor?.document.uri).enabled) void startDictionary();
         }),
         vscode.languages.registerCompletionItemProvider(completionSelector, {
             async provideCompletionItems(document, position, token) {
                 try {
-                    return resources ? await completions(document, position, token, resources) : [];
+                    const config = settings(document.uri);
+                    if (!config.enabled || !config.completionEnabled || !config.languages.includes(document.languageId)) return [];
+                    const [japanese, englishItems] = await Promise.all([
+                        resources ? completions(document, position, token, resources).catch(error => {
+                            report(t('Completion failed'), error);
+                            return [];
+                        }) : [],
+                        englishCompletions(document, position, config, token, searchEnglish)
+                    ]);
+                    if (token.isCancellationRequested) return [];
+                    if (!englishItems.length) return japanese;
+                    return new vscode.CompletionList([...(japanese.items ?? japanese), ...englishItems], true);
                 } catch (error) {
                     report(t('Completion failed'), error);
                     return [];
@@ -339,13 +466,18 @@ async function activate(context) {
                 try {
                     const config = settings(document.uri);
                     if (!config.enabled || !config.hoverEnabled || !config.languages.includes(document.languageId)) return undefined;
-                    if (!resources) return undefined;
-                    const hit = await findNear(document, position, config, resources.dictionary, token);
+                    const [japanese, englishHit] = await Promise.all([
+                        resources ? findNear(document, position, config, resources.dictionary, token).catch(error => {
+                            report(t('Hover lookup failed'), error);
+                        }) : undefined,
+                        findEnglishNear(document, position, config, token, searchEnglish)
+                    ]);
+                    const hit = combinedHit(japanese, englishHit);
                     if (!hit) return undefined;
                     const markdown = new vscode.MarkdownString();
                     hit.entries.slice(0, 3).forEach((entry, index) => {
                         if (index) markdown.appendMarkdown('\n\n---\n\n');
-                        writeEntry(markdown, entry, resources.examples, config);
+                        writeEntry(markdown, entry, resources?.examples, config);
                     });
                     if (hit.entries.length > 3) {
                         markdown.appendMarkdown('\n\n');

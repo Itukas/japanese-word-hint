@@ -13,5 +13,7 @@
   "Completion failed": "補完に失敗しました",
   "More homographs or homophones are available. Open the full entry from the context menu.": "ほかにも同形語・同音語があります。コンテキストメニューから辞書項目をすべて表示できます。",
   "Hover lookup failed": "ホバー検索に失敗しました",
-  "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint のオフライン辞書が利用可能になりました。"
+  "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint のオフライン辞書が利用可能になりました。",
+  "Japanese Word Hint is downloading English dictionary data.": "Japanese Word Hint の英語辞書データをダウンロードしています。",
+  "English dictionary lookup failed": "英語辞書の検索に失敗しました"
 }

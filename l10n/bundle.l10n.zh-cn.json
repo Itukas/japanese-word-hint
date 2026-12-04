@@ -13,5 +13,7 @@
   "Completion failed": "补全失败",
   "More homographs or homophones are available. Open the full entry from the context menu.": "还有其他同形或同音词。可从右键菜单查看完整词条。",
   "Hover lookup failed": "悬停查词失败",
-  "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint 离线词库已就绪。"
+  "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint 离线词库已就绪。",
+  "Japanese Word Hint is downloading English dictionary data.": "Japanese Word Hint 正在下载英文词典数据。",
+  "English dictionary lookup failed": "英文词典查找失败"
 }

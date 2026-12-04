@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "%description%",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",
@@ -30,7 +30,8 @@
   "scripts": {
     "build": "node scripts/build-dictionary.js",
     "test": "node --test",
-    "package": "vsce package"
+    "package": "vsce package",
+    "build:english": "node scripts/build-english-dictionary.js"
   },
   "contributes": {
     "configuration": {
@@ -137,6 +138,36 @@
           },
           "default": [],
           "description": "%ignoredWords%"
+        },
+        "japaneseWordHint.englishEnabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "%englishEnabled%"
+        },
+        "japaneseWordHint.englishMaxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 20,
+          "description": "%englishMaxResults%"
+        },
+        "japaneseWordHint.englishShowPhonetics": {
+          "type": "boolean",
+          "default": true,
+          "description": "%englishShowPhonetics%"
+        },
+        "japaneseWordHint.englishDictionarySource": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "%englishDictionarySource%"
+        },
+        "japaneseWordHint.englishManifestSha256": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "%englishManifestSha256%"
         }
       }
     },
