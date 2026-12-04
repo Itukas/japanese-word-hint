@@ -1,0 +1,124 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { mkdtemp, readdir, rm, writeFile } = require('node:fs/promises');
+const https = require('node:https');
+const os = require('node:os');
+const path = require('node:path');
+const { Readable } = require('node:stream');
+const { test } = require('node:test');
+const { gzipSync } = require('node:zlib');
+const { EnglishDictionary, digest } = require('../lib/english-dictionary');
+const { englishTarget } = require('../lib/input');
+const { adapt, pronunciation } = require('../scripts/build-english-dictionary');
+
+const rows = [
+    adapt({ name: 'resume', set: '[rɪˈzjuːm], verb', senses: [{ desc: 'Start again.', usage: 'Resume work.' }], rank: 12 }, 'r'),
+    adapt({ name: 'Resume', set: 'heading', senses: [{ desc: 'Original description.' }], rank: 30 }, 'r')
+];
+const shard = gzipSync(JSON.stringify(rows));
+const manifest = Buffer.from(JSON.stringify({
+    schema: 1, version: 'test-1', shards: { r: { size: shard.length, sha256: digest(shard) } }
+}));
+
+async function directory(t) {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'jwh-english-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    return root;
+}
+
+function dictionary(storage, options = {}) {
+    const { signal } = new AbortController();
+    return new EnglishDictionary({
+        source: storage, storage, signal, manifestHash: digest(manifest),
+        withProgress: operation => operation(signal, () => {}), ...options
+    });
+}
+
+function fakeHttps(t, assets) {
+    const requests = [];
+    t.mock.method(https, 'get', (url, { signal }, receive) => {
+        requests.push(url.pathname);
+        const asset = assets[url.pathname];
+        assert.ok(asset, 'Unexpected download: ' + url.pathname);
+        const response = Readable.from(typeof asset === 'function' ? asset(signal) : [asset], { signal });
+        response.statusCode = 200;
+        response.headers = {};
+        queueMicrotask(() => receive(response));
+        return { setTimeout() {}, once() {} };
+    });
+    return requests;
+}
+
+test('English import preserves senses and usage, and extracts only available phonetics', () => {
+    assert.equal(rows[0].phonetic, '/rɪˈzjuːm/');
+    assert.deepEqual(rows[0].english.senses, [{ desc: 'Start again.', usage: 'Resume work.' }]);
+    assert.equal(rows[1].english.set, 'heading');
+    assert.equal(rows[1].phonetic, undefined);
+    assert.equal(pronunciation('/dəˈkleə/ noun'), '/dəˈkleə/');
+    assert.equal(pronunciation('[说明] noun'), undefined);
+    assert.equal(pronunciation('adj. short gloss'), undefined);
+    assert.throws(() => adapt({ name: 'resume', senses: [] }, 'a'), /wrong shard/u);
+});
+
+test('English input works beside Japanese and skips programming identifiers', () => {
+    assert.deepEqual(englishTarget('日本語 re', 6, true), { text: 're', start: 4, end: 6 });
+    assert.equal(englishTarget('don’t', 3).text, 'don’t');
+    assert.equal(englishTarget('item_value', 10, true), undefined);
+    assert.equal(englishTarget('value2', 5, true), undefined);
+});
+
+test('local manifests and shards support ranked prefix and exact-cased homograph lookup', async t => {
+    const root = await directory(t);
+    await writeFile(path.join(root, 'manifest.json'), manifest);
+    await writeFile(path.join(root, 'r.json.gz'), shard);
+    const local = dictionary(root);
+    assert.deepEqual((await local.search('RE')).map(hit => hit.match), ['resume', 'Resume']);
+    assert.deepEqual((await local.search('Resume', true)).map(hit => hit.match), ['Resume', 'resume']);
+    assert.deepEqual(await local.search('res', true), []);
+    assert.deepEqual(await local.search('apple'), []);
+    await writeFile(path.join(root, 'r.json.gz'), 'bad size');
+    await assert.rejects(dictionary(root).search('re'), /size or SHA256/u);
+});
+
+test('HTTPS downloads only requested shards and reuses checked files offline', async t => {
+    const root = await directory(t);
+    const source = 'https://example.test/release/manifest.json';
+    const requests = fakeHttps(t, { '/release/manifest.json': manifest, '/release/r.json.gz': shard });
+    const remote = dictionary(root, { source });
+    assert.deepEqual(requests, []);
+    assert.deepEqual(await remote.search('ap'), []);
+    assert.deepEqual(requests, ['/release/manifest.json']);
+    const matches = await Promise.all([remote.search('re'), remote.search('resume', true)]);
+    assert.equal(matches[0][0].entry.word, 'resume');
+    assert.deepEqual(requests, ['/release/manifest.json', '/release/r.json.gz']);
+    assert.equal((await dictionary(root, { source }).search('re')).length, 2);
+    assert.equal(requests.length, 2);
+});
+
+test('HTTPS rejects a mismatched manifest and same-sized corrupted shard', async t => {
+    const root = await directory(t);
+    const source = 'https://example.test/release/manifest.json';
+    const badShard = Buffer.alloc(shard.length);
+    fakeHttps(t, { '/release/manifest.json': manifest, '/release/r.json.gz': badShard });
+    await assert.rejects(dictionary(root, { source, manifestHash: '0'.repeat(64) }).search('re'), /manifest failed SHA256/u);
+    await assert.rejects(dictionary(root, { source }).search('re'), /failed integrity verification/u);
+    assert.deepEqual(await readdir(path.join(root, 'english-dictionary')), [digest(manifest) + '.json']);
+});
+
+test('cancelling a shard stream removes partial files and prevents subsequent reads', async t => {
+    const root = await directory(t);
+    const source = 'https://example.test/release/manifest.json';
+    const abort = new AbortController();
+    fakeHttps(t, { '/release/manifest.json': manifest, '/release/r.json.gz': async function* () {
+        yield shard.subarray(0, 2);
+        abort.abort();
+        yield shard.subarray(2);
+    } });
+    const remote = dictionary(root, {
+        source, signal: abort.signal, withProgress: operation => operation(abort.signal, () => {})
+    });
+    await assert.rejects(remote.search('re'), { name: 'AbortError' });
+    await assert.rejects(remote.search('re'), { name: 'AbortError' });
+    assert.deepEqual(await readdir(path.join(root, 'english-dictionary')), [digest(manifest) + '.json']);
+});

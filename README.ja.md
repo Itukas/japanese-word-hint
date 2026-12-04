@@ -10,6 +10,27 @@ VS Code で日本語の単語を補完する拡張機能です。かな・漢字
 
 Markdown、LaTeX、プレーンテキストで taberu、たべ、食べを入力すると「食べる」を補完できます。tassha、tassya、tasshya はいずれも「達者」に対応します。Tab または Enter で候補を確定し、Ctrl+Space で候補一覧を開けます。単語にカーソルを合わせると語義を確認でき、右クリックメニューでは辞書項目の全表示、ユーザー辞書への追加、単語の非表示ができます。
 
+## オプションの英語辞書
+
+インストール済みの English Word Hint 0.4.1 の `hint_data` フォルダーにある a–z JSON から辞書を作成します。
+
+~~~sh
+npm ci
+npm run build:english -- "/path/to/hint_data" "/path/to/new/english-dictionary" english-word-hint-0.4.1
+~~~
+
+VS Code のユーザー設定で `japaneseWordHint.englishDictionarySource` に出力フォルダーの絶対パスを指定し、`japaneseWordHint.englishEnabled` をオンにします。プレーンテキストで英単語の先頭を入力するか、単語の上にカーソルを置いてください。補完で挿入されるのは見出し語で、発音記号がある場合は候補の右側に表示されます。検索では元の定義と用例を表示し、大文字と小文字が一致する見出し語を優先します。日英の辞書は併用でき、言語 ID、最小文字数、補完とホバーの設定は共通です。
+
+| 英語辞書の設定 | 既定値 | 内容 |
+| --- | --- | --- |
+| `japaneseWordHint.englishEnabled` | `false` | 検索と必要なデータのダウンロードを有効にします。オフにするとダウンロードを中止してメモリキャッシュを解放します。検証済みファイルは再利用できます。 |
+| `japaneseWordHint.englishMaxResults` | `20` | 英語の候補数の上限。1～1,000 件。 |
+| `japaneseWordHint.englishShowPhonetics` | `true` | 発音記号がある場合は候補の右側に表示します。 |
+| `japaneseWordHint.englishDictionarySource` | — | ローカルフォルダーの絶対パス、または再配布許諾済みのマニフェストの HTTPS URL。 |
+| `japaneseWordHint.englishManifestSha256` | — | ビルド時に表示されるマニフェストの SHA256。HTTPS の場合は必須です。 |
+
+再配布可能な辞書は、`manifest.json` と a–z の GZIP ファイルをまとめてバージョン付きの独立した Release に配置できます。検索に必要なファイルのみをダウンロードし、サイズと SHA256 を検証してオフラインで再利用します。ダウンロードを中止した場合は英語設定をオフにしてからオンにすると再試行できます。上流によると既存のデータには Oxford の辞書本文が含まれており、再配布許諾を確認できないため、ローカルで取り込めます。[英語辞書の出典とライセンス](THIRD_PARTY_NOTICES.md#optional-english-dictionary)を参照してください。
+
 ## 設定
 
 VS Code の設定画面で **Japanese Word Hint** を検索してください。コマンドパレットの **Preferences: Open User Settings (JSON)** から JSON でも編集できます。プロジェクトごとの設定には .vscode/settings.json を使います。
@@ -17,7 +38,7 @@ VS Code の設定画面で **Japanese Word Hint** を検索してください。
 | 設定 | 既定値 | 内容 |
 | --- | --- | --- |
 | `japaneseWordHint.enabled` | `true` | 日本語の補完、ホバー検索、右クリックメニューを有効にします。 |
-| `japaneseWordHint.completionEnabled` | `true` | 日本語の補完を有効にします。 |
+| `japaneseWordHint.completionEnabled` | `true` | 辞書の補完を有効にします。 |
 | `japaneseWordHint.hoverEnabled` | `true` | ホバーで語義を表示します。辞書項目の全表示は別途実行できます。 |
 | `japaneseWordHint.romajiEnabled` | `true` | ローマ字で補完や検索を行います。オフでも、かなと漢字は使えます。 |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | 補完・ホバー・メニューを有効にする VS Code の言語 ID です。Java などを追加する場合は、使う言語をすべて指定します。 |
