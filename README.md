@@ -2,8 +2,7 @@
 
 在 VS Code 输入罗马字、假名或汉字时，从本地词库补全日语单词。候选详情可显示读音、罗马字、词性及日文、简体中文、英文释义，悬停可以查词。
 ## 使用示例
-<img width="1522" height="748" alt="test2" src="https://github.com/user-attachments/assets/b14b191b-0c4b-4e1f-8e8c-b939ed03fc94" />
-<img width="1522" height="748" alt="test1" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
+<img width="761" height="374" alt="test1" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
 
 ## 安装
 
