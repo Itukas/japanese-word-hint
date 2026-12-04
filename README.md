@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-Japanese word completion for VS Code. Type romaji, kana, or kanji to find readings, definitions, and example sentences. The interface follows the VS Code display language for Japanese, Simplified Chinese, and Traditional Chinese, with English as the default. Parts of speech are shown in Japanese, such as 一段動詞, ラ行五段動詞, and 形容詞.
+Japanese word completion for VS Code. Type romaji, kana, or kanji to find readings, definitions, and example sentences. The interface follows the VS Code display language for Japanese, Simplified Chinese, with English as the default. Parts of speech are shown in Japanese, such as 一段動詞, ラ行五段動詞, and 形容詞.
 
 ## Usage example
 
@@ -27,18 +27,18 @@ Open VS Code Settings and search for **Japanese Word Hint**. To edit JSON direct
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | VS Code language IDs that enable completion, hover, and the context menu. Supply the complete list when adding Java or another language. |
 | `japaneseWordHint.minPrefixLength` | `2` | Minimum number of characters for completion, 1–10. Applies to manual completion as well. |
 | `japaneseWordHint.maxResults` | `100` | Maximum number of Japanese suggestions per request, 1–1,000. |
-| `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | Display order and languages. jp is Japanese (JP), zh is Simplified Chinese (CN), zh-tw is Traditional Chinese (TW), and en is English (EN). An empty list hides definitions and example sentences. |
+| `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | Display order and languages. jp is Japanese (JP), zh is Simplified Chinese (CN), and en is English (EN). An empty list hides definitions and example sentences. |
 | `japaneseWordHint.completionMeaningLimit` | `1` | Definitions per selected language in completion details. Use 0 for all definitions. |
 | `japaneseWordHint.hoverMeaningLimit` | `6` | Definitions per selected language on hover. Use 0 for all definitions. The full entry always shows all definitions in the selected languages. |
 | `japaneseWordHint.showConjugations` | `false` | Show Japanese conjugation labels for supported verbs and adjectives, such as 辞書形 and 使役形. |
 | `japaneseWordHint.userWords` | `[]` | Personal words offered ahead of dictionary matches. |
 | `japaneseWordHint.ignoredWords` | `[]` | Words to hide from completion, hover, and full-entry lookup. Use the word as displayed in the suggestion list to hide it across alternate spellings. |
 
-Traditional Chinese definitions are downloaded and cached when zh-tw is first selected (about 31 MB). Other selected definitions remain available during the download. Run **Japanese Word Hint: Download Offline Dictionary** to retry after an interruption. The definition languages are independent of the VS Code display language.
+The definition languages are independent of the VS Code display language.
 
 ~~~json
 {
-  "japaneseWordHint.meaningLanguages": ["jp", "zh-tw", "en"],
+  "japaneseWordHint.meaningLanguages": ["jp", "zh", "en"],
   "japaneseWordHint.completionMeaningLimit": 2,
   "japaneseWordHint.hoverMeaningLimit": 0,
   "japaneseWordHint.showConjugations": true
@@ -47,7 +47,7 @@ Traditional Chinese definitions are downloaded and cached when zh-tw is first se
 
 ## Dictionary data and licenses
 
-The dictionary is based on [Tomoshi v2026-11-16](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16). The [complete JSON download](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.7/tomoshi-vscode-dictionary-v2026-11-16.zip) contains Japanese, Simplified Chinese, Traditional Chinese, and English definitions for all 217,506 entries. The extension source is GPL-3.0-only, dictionary data is CC BY-SA 4.0, and example sentences come from Tatoeba under CC BY 2.0 France. See the [dictionary notices](dictionary/README.md) and [source code notices](THIRD_PARTY_NOTICES.md).
+The dictionary is based on [Tomoshi v2026-11-16](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16). The [complete JSON download](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.7/tomoshi-vscode-dictionary-v2026-11-16.zip) contains dictionary data for all 217,506 entries. The extension source is GPL-3.0-only, dictionary data is CC BY-SA 4.0, and example sentences come from Tatoeba under CC BY 2.0 France. See the [dictionary notices](dictionary/README.md) and [source code notices](THIRD_PARTY_NOTICES.md).
 
 ## Build locally
 
