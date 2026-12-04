@@ -23,6 +23,8 @@
 
 ## 可选英文词典
 
+在 VS Code 用户设置中勾选 **启用英文词典**。首次查词会从[英文词库 Release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04)下载清单和所需字母分片。也可按下文构建并使用自己的本机词库。
+
 从本机 English Word Hint 0.4.1 扩展的 `hint_data` 文件夹读取 a–z JSON 分片。在 PowerShell 中运行：
 
 ~~~powershell
@@ -37,10 +39,10 @@ npm run build:english -- "$env:USERPROFILE\.vscode\extensions\wushuaibuaa.autoco
 | `japaneseWordHint.englishEnabled` | `false` | 启用英文查词及按需下载。关闭会取消下载并释放内存缓存，已校验的磁盘文件可复用。 |
 | `japaneseWordHint.englishMaxResults` | `20` | 每次最多显示的英文候选数，范围 1–1000。 |
 | `japaneseWordHint.englishShowPhonetics` | `true` | 在候选右侧显示可用音标。 |
-| `japaneseWordHint.englishDictionarySource` | — | 本机构建目录的绝对路径，或已获再分发许可的英文清单 HTTPS 地址。 |
-| `japaneseWordHint.englishManifestSha256` | — | 构建输出的清单 SHA256，HTTPS 来源必填。 |
+| `japaneseWordHint.englishDictionarySource` | GitHub Release 清单 | 本机构建目录的绝对路径，或已获再分发许可的英文清单 HTTPS 地址。 |
+| `japaneseWordHint.englishManifestSha256` | 已发布清单的 SHA256 | 构建输出的清单 SHA256，HTTPS 来源必填。 |
 
-获得再分发许可的词库可将 `manifest.json` 和 a–z GZIP 分片放在同一个独立的版本化 Release 中。扩展只下载清单和实际查找的字母分片，校验分片的大小和 SHA256 后可离线复用。手动取消下载后，关闭再开启英文设置即可重试。上游说明当前数据包含 Oxford 词典内容，公开再分发许可未获确认，因此此词库仅提供本地导入。参见[英文词库授权声明](THIRD_PARTY_NOTICES.md#optional-english-dictionary)。
+获得再分发许可的词库可将 `manifest.json` 和 a–z GZIP 分片放在同一个独立的版本化 Release 中。扩展只下载清单和实际查找的字母分片，校验分片的大小和 SHA256 后可离线复用。手动取消下载后，关闭再开启英文设置即可重试。默认来源为单独发布的、已获再分发授权的英文词库。参见[英文词库授权声明](THIRD_PARTY_NOTICES.md#optional-english-dictionary)。
 
 ## 设置
 

@@ -16,6 +16,8 @@ In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食�
 
 ## Optional English dictionary
 
+Check **English Enabled** in VS Code User Settings. The first English lookup downloads the manifest and the required letter from the [English dictionary release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04). To use a different local dictionary, build it as follows.
+
 Build a local dictionary from the installed English Word Hint 0.4.1 extension's a–z files.
 
 ~~~sh
@@ -30,10 +32,10 @@ In VS Code User Settings, set `japaneseWordHint.englishDictionarySource` to the 
 | `japaneseWordHint.englishEnabled` | `false` | Enables English lookup and on-demand downloads. Disabling it cancels downloads and releases the in-memory cache. Verified files stay available for reuse. |
 | `japaneseWordHint.englishMaxResults` | `20` | Maximum English suggestions per request, 1–1,000. |
 | `japaneseWordHint.englishShowPhonetics` | `true` | Show available phonetics beside suggestions. |
-| `japaneseWordHint.englishDictionarySource` | — | Absolute local build folder or HTTPS URL of an authorized English manifest. |
-| `japaneseWordHint.englishManifestSha256` | — | SHA256 printed by the build, required for HTTPS. |
+| `japaneseWordHint.englishDictionarySource` | GitHub release manifest | Absolute local build folder or HTTPS URL of an authorized English manifest. |
+| `japaneseWordHint.englishManifestSha256` | Published manifest SHA256 | SHA256 printed by the build, required for HTTPS. |
 
-For redistributable data, host `manifest.json` and the a–z GZIP assets together in an independent, versioned release. Downloads fetch the manifest and requested letters only, check each shard's size and SHA256, and reuse verified files offline. To retry after cancelling, turn **English Enabled** off and back on. The English Word Hint data is available through local import because upstream identifies Oxford content and public redistribution permission could not be verified. See the [English data notice](THIRD_PARTY_NOTICES.md#optional-english-dictionary).
+For redistributable data, host `manifest.json` and the a–z GZIP assets together in an independent, versioned release. Downloads fetch the manifest and requested letters only, check each shard's size and SHA256, and reuse verified files offline. To retry after cancelling, turn **English Enabled** off and back on. The default separate release contains the authorized English Word Hint dataset. See the [English data notice](THIRD_PARTY_NOTICES.md#optional-english-dictionary).
 
 ## Settings
 
