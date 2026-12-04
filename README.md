@@ -31,7 +31,7 @@
 }
 ~~~
 
-meaningLanguages 决定补全、悬停和完整词条的释义语言及顺序。只看日文可设为 ["jp"]，只看简体中文和英文可设为 ["zh", "en"]，设为 [] 时仍显示读音和词性。若日语候选与英文扩展一起出现，可关闭罗马字或限制日语扩展生效的文件类型。罗马字按原假名转写，例如 とうきょう → toukyou。
+meaningLanguages 决定补全、悬停和完整词条的释义语言及顺序。只看日文可设为 ["jp"]，只看简体中文和英文可设为 ["zh", "en"]，设为 [] 时仍显示读音和词性。若日语候选与英文扩展一起出现，可关闭罗马字或限制日语扩展生效的文件类型。罗马字支持常见输入法拼法，例如 tassha、tassya、tasshya 都能补全「達者」，huzisan 和 fujisan 都能补全「富士山」。
 
 completionMeaningLimit 和 hoverMeaningLimit 分别控制补全详情与悬停中每种语言最多显示多少条释义。设为 0 显示所选语言的全部释义。完整词条始终显示所选语言的全部释义。释义用 JP、CN、EN 标记，每种语言放在一行。有对应例句时，在释义上方显示一条日文用例。
 
@@ -39,7 +39,7 @@ completionMeaningLimit 和 hoverMeaningLimit 分别控制补全详情与悬停�
 
 ## 下载词库 JSON
 
-同一 Release 提供完整词库 ZIP，也可先查看[词条 JSON 样例](dictionary/sample.json)。解压后的 UTF-8 JSON 根对象包含 provenance、stats 和 entries。每个词条有 word、reading、romaji、pos、meaning_jp、meaning_zh、meaning_en、meaning_zh_tw，另有写法、读音变体和来源字段。日文释义有 70,672 条词条来自日语 Wiktionary、146,834 条词条来自 Tomoshi 基于 JMdict 的 AI 生成内容。四种释义各覆盖 217,506 条词条。
+可下载[完整词库 ZIP](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.0/tomoshi-vscode-dictionary-v2026-11-16.zip)，也可先查看[词条 JSON 样例](dictionary/sample.json)。解压后的 UTF-8 JSON 根对象包含 provenance、stats 和 entries。每个词条有 word、reading、romaji、pos、meaning_jp、meaning_zh、meaning_en、meaning_zh_tw，另有写法、读音变体和来源字段。日文释义有 70,672 条词条来自日语 Wiktionary、146,834 条词条来自 Tomoshi 基于 JMdict 的 AI 生成内容。四种释义各覆盖 217,506 条词条。
 
 扩展代码采用 GPL-3.0-only，词库采用 CC BY-SA 4.0。详见[词库来源与许可](dictionary/README.md)及[代码来源](THIRD_PARTY_NOTICES.md)。
 

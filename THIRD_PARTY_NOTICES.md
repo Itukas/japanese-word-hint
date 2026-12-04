@@ -7,9 +7,9 @@ https://github.com/wushuaibuaa/vsautocomplete-en-en. The Japanese edition
 reimplements input, completion ranges, dictionary search and the display
 of definitions for Japanese.
 
-The dictionary build uses WanaKana (MIT, © 2013 WaniKani Community Github).
-It is a build dependency. Its generated romanizations are a transformation
-of the JMdict readings.
+WanaKana (MIT, © 2013 WaniKani Community Github) converts alternate romaji
+input during lookup and generates romanizations from JMdict readings during
+the dictionary build. Its license is bundled with the dependency.
 
 Dictionary data bundled in the VSIX or distributed as JSON is licensed
 under CC BY-SA 4.0. See dictionary/README.md and its upstream notices.

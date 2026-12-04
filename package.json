@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "日语单词本地补全与释义，支持假名、汉字、罗马字和日中英释义。",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "engines": {
@@ -29,7 +29,7 @@
   "scripts": {
     "build": "node scripts/build-dictionary.js",
     "test": "node --test",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package"
   },
   "contributes": {
     "configuration": {
@@ -180,7 +180,9 @@
     }
   },
   "devDependencies": {
-    "@vscode/vsce": "4.1.1",
+    "@vscode/vsce": "4.1.1"
+  },
+  "dependencies": {
     "wanakana": "5.3.1"
   }
 }

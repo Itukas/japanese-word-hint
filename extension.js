@@ -3,7 +3,7 @@
 const path = require('node:path');
 const vscode = require('vscode');
 const { shouldSuppress } = require('./lib/context');
-const { Dictionary, lookupKey } = require('./lib/dictionary');
+const { Dictionary, lookupKey, ROMAJI } = require('./lib/dictionary');
 const { completionPrefixes, lookupTargets } = require('./lib/input');
 
 const SECTION = 'japaneseWordHint';
@@ -130,13 +130,15 @@ async function completions(document, position, token) {
             writeMeaningsAndExample(documentation, entry, config.meanings, config.completionMeaningLimit, 400);
             if (documentation.value) item.documentation = documentation;
             item.detail = readingAndPos(entry);
-            item.filterText = prefix + lookupKey(match).slice(key.length);
+            const matchKey = lookupKey(match);
+            item.filterText = matchKey.startsWith(key) ? prefix + matchKey.slice(key.length) : prefix;
             item.insertText = entry.word;
             item.range = range;
             item.sortText = String(index).padStart(4, '0');
             return item;
         });
-        return new vscode.CompletionList(items, entries.length > config.maxResults);
+        // More typed letters can resolve an alternate romanization to a different kana lookup.
+        return new vscode.CompletionList(items, ROMAJI.test(key) || entries.length > config.maxResults);
     }
     // VS Code retries after more characters have been entered.
     return new vscode.CompletionList([], true);

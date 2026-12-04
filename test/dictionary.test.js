@@ -44,3 +44,24 @@ test('keep the local context exclusions', () => {
     assert.ok(shouldSuppress({ lineText: 'https://example.org/たべる', character: 21, languageId: 'plaintext' }));
     assert.ok(!shouldSuppress({ lineText: 'taberu', character: 6, languageId: 'markdown' }));
 });
+
+test('accept alternate romaji spellings for the same reading', async () => {
+    const words = new Map([
+        ['達者', ['tassha', 'tassya', 'tasshya', 'ＴＡＳＳＹＡ']],
+        ['抹茶', ['matcha', 'maccha', 'mattya']],
+        ['富士山', ['fujisan', 'huzisan']],
+    ]);
+    for (const [word, spellings] of words) {
+        let id;
+        for (const spelling of spellings) {
+            const hits = (await dictionary.search(spelling, true)).filter(({ entry }) => entry.word === word);
+            assert.equal(hits.length, 1, spelling);
+            id ??= hits[0].entry.id;
+            assert.equal(hits[0].entry.id, id, spelling);
+        }
+    }
+    for (const prefix of ['tassy', 'tasshy']) {
+        assert.ok((await dictionary.search(prefix)).some(({ entry }) => entry.word === '達者'), prefix);
+        assert.ok(!(await dictionary.search(prefix, true)).some(({ entry }) => entry.word === '達者'), prefix);
+    }
+});
