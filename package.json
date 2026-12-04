@@ -5,6 +5,7 @@
   "version": "0.1.6",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
+  "icon": "images/japanese-word-hint.png",
   "engines": {
     "vscode": "^1.75.0"
   },
