@@ -5,6 +5,7 @@ const vscode = require('vscode');
 const { shouldSuppress } = require('./lib/context');
 const { Dictionary, lookupKey, ROMAJI } = require('./lib/dictionary');
 const { completionPrefixes, lookupTargets } = require('./lib/input');
+const { conjugations } = require('./lib/conjugations');
 
 const SECTION = 'japaneseWordHint';
 const LANGUAGES = ['markdown', 'latex', 'plaintext'];
@@ -33,6 +34,7 @@ function settings(uri) {
         completionEnabled: config.get('completionEnabled', true),
         hoverEnabled: config.get('hoverEnabled', true),
         romajiEnabled: config.get('romajiEnabled', true),
+        showConjugations: config.get('showConjugations', false),
         languages: Array.isArray(languages) ? languages : LANGUAGES,
         meanings: Array.isArray(selected) ? [...new Set(selected)].filter(key => Object.hasOwn(MEANING_LABELS, key)) : Object.keys(MEANING_LABELS),
         completionMeaningLimit: meaningLimit('completionMeaningLimit', 1),
@@ -81,6 +83,18 @@ function writeMeaningsAndExample(markdown, entry, languages, limit, chars) {
     }
 }
 
+function writeConjugations(markdown, entry, config) {
+    if (!config.showConjugations) return;
+    const forms = conjugations(entry);
+    if (!forms.length) return;
+    if (markdown.value) markdown.appendMarkdown('\n\n');
+    for (const [index, [label, form]] of forms.entries()) {
+        if (index) markdown.appendMarkdown('  \n');
+        markdown.appendMarkdown('**' + label + '：**');
+        markdown.appendText(form);
+    }
+}
+
 function writeEntry(markdown, entry, config, full = false) {
     markdown.appendMarkdown('**');
     markdown.appendText(entry.word);
@@ -95,6 +109,7 @@ function writeEntry(markdown, entry, config, full = false) {
         markdown.appendText('个人词表');
     }
     writeMeaningsAndExample(markdown, entry, config.meanings, full ? Infinity : config.hoverMeaningLimit, full ? Infinity : 600);
+    writeConjugations(markdown, entry, config);
 }
 
 function userEntry(word) {
@@ -128,6 +143,7 @@ async function completions(document, position, token) {
             const documentation = new vscode.MarkdownString();
             if (entry.userWord) documentation.appendText('个人词表');
             writeMeaningsAndExample(documentation, entry, config.meanings, config.completionMeaningLimit, 400);
+            writeConjugations(documentation, entry, config);
             if (documentation.value) item.documentation = documentation;
             item.detail = readingAndPos(entry);
             const matchKey = lookupKey(match);

@@ -56,6 +56,11 @@
           "default": true,
           "description": "输入罗马字也触发日语补全和查词。"
         },
+        "japaneseWordHint.showConjugations": {
+          "type": "boolean",
+          "default": false,
+          "description": "显示动词与形容词的日文活用（如辞書形、使役形、て形）。"
+        },
         "japaneseWordHint.meaningLanguages": {
           "type": "array",
           "default": [
