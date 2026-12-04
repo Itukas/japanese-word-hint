@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "日语单词本地补全与释义，支持假名、汉字、罗马字和日中英释义。",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "engines": {
@@ -77,6 +77,18 @@
             ]
           },
           "description": "释义语言及显示顺序。空数组只显示单词、读音和词性。"
+        },
+        "japaneseWordHint.completionMeaningLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "补全详情中每种语言最多显示的释义条数。设为 0 显示该语言的全部释义。"
+        },
+        "japaneseWordHint.hoverMeaningLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 6,
+          "description": "悬停释义中每种语言最多显示的释义条数。设为 0 显示该语言的全部释义。"
         },
         "japaneseWordHint.languages": {
           "type": "array",
@@ -159,7 +171,14 @@
       ]
     }
   },
-  "configurationDefaults": { "[markdown]": { "editor.quickSuggestions": true }, "[plaintext]": { "editor.quickSuggestions": true } },
+  "configurationDefaults": {
+    "[markdown]": {
+      "editor.quickSuggestions": true
+    },
+    "[plaintext]": {
+      "editor.quickSuggestions": true
+    }
+  },
   "devDependencies": {
     "@vscode/vsce": "4.1.1",
     "wanakana": "5.3.1"

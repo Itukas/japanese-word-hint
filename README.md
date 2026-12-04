@@ -22,6 +22,8 @@
 ~~~json
 {
   "japaneseWordHint.meaningLanguages": ["jp", "zh", "en"],
+  "japaneseWordHint.completionMeaningLimit": 1,
+  "japaneseWordHint.hoverMeaningLimit": 6,
   "japaneseWordHint.romajiEnabled": true,
   "japaneseWordHint.languages": ["markdown", "latex", "plaintext"],
   "japaneseWordHint.minPrefixLength": 2,
@@ -30,6 +32,10 @@
 ~~~
 
 meaningLanguages 决定补全、悬停和完整词条的释义语言及顺序。只看日文可设为 ["jp"]，只看简体中文和英文可设为 ["zh", "en"]，设为 [] 时仍显示读音和词性。若日语候选与英文扩展一起出现，可关闭罗马字或限制日语扩展生效的文件类型。罗马字按原假名转写，例如 とうきょう → toukyou。
+
+completionMeaningLimit 和 hoverMeaningLimit 分别控制补全详情与悬停中每种语言最多显示多少条释义。设为 0 显示所选语言的全部释义。完整词条始终显示所选语言的全部释义。释义用 JP、CN、EN 标记，每种语言放在一行。有对应例句时，在释义上方显示一条日文用例。
+
+日文例句来自 [Tatoeba](https://tatoeba.org/en/downloads) 及其贡献者，采用 [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/)。贡献者、原句 ID 和提取方法见[例句来源与许可](dictionary/README.md#日文例句)。
 
 ## 下载词库 JSON
 

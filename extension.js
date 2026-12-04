@@ -8,7 +8,7 @@ const { completionPrefixes, lookupTargets } = require('./lib/input');
 
 const SECTION = 'japaneseWordHint';
 const LANGUAGES = ['markdown', 'latex', 'plaintext'];
-const MEANING_LABELS = { jp: '日文', zh: '简体中文', en: '英文' };
+const MEANING_LABELS = { jp: 'JP', zh: 'CN', en: 'EN' };
 const dictionary = new Dictionary(path.join(__dirname, 'dictionary', 'runtime'));
 
 function settings(uri) {
@@ -21,6 +21,11 @@ function settings(uri) {
         const value = config.get(key);
         return Number.isInteger(value) && value >= 1 ? Math.min(value, max) : fallback;
     };
+    const meaningLimit = (key, fallback) => {
+        const value = config.get(key, fallback);
+        if (!Number.isInteger(value) || value < 0) return fallback;
+        return value === 0 ? Infinity : value;
+    };
     const languages = config.get('languages', LANGUAGES);
     const selected = config.get('meaningLanguages', Object.keys(MEANING_LABELS));
     return {
@@ -30,6 +35,8 @@ function settings(uri) {
         romajiEnabled: config.get('romajiEnabled', true),
         languages: Array.isArray(languages) ? languages : LANGUAGES,
         meanings: Array.isArray(selected) ? [...new Set(selected)].filter(key => Object.hasOwn(MEANING_LABELS, key)) : Object.keys(MEANING_LABELS),
+        completionMeaningLimit: meaningLimit('completionMeaningLimit', 1),
+        hoverMeaningLimit: meaningLimit('hoverMeaningLimit', 6),
         minPrefixLength: bounded('minPrefixLength', 2, 10),
         maxResults: bounded('maxResults', 100, 1000),
         userWords: [...new Set(words('userWords'))],
@@ -49,11 +56,32 @@ function shortened(text, limit) {
 }
 
 function readingAndPos(entry) {
-    const reading = [entry.reading, entry.romaji].filter(Boolean).join(' / ');
+    const kana = entry.reading === entry.word ? undefined : entry.reading;
+    const reading = [kana, entry.romaji].filter(Boolean).join(' / ');
     return [reading, entry.pos?.join('・')].filter(Boolean).join(' · ');
 }
 
-function writeEntry(markdown, entry, config, mode) {
+function writeMeaningsAndExample(markdown, entry, languages, limit, chars) {
+    const example = entry.id && languages.length
+        ? require('./dictionary/examples.json').entries[entry.id]
+        : undefined;
+    if (example) {
+        if (markdown.value) markdown.appendMarkdown('\n\n');
+        markdown.appendText(example.text);
+    }
+
+    let separateFromHeading = !example;
+    for (const language of languages) {
+        const definitions = entry['meaning_' + language];
+        if (!definitions?.length) continue;
+        if (markdown.value) markdown.appendMarkdown(separateFromHeading ? '\n\n' : '  \n');
+        markdown.appendMarkdown('**' + MEANING_LABELS[language] + '** ');
+        markdown.appendText(definitions.slice(0, limit).map(value => shortened(value, chars)).join(' · '));
+        separateFromHeading = false;
+    }
+}
+
+function writeEntry(markdown, entry, config, full = false) {
     markdown.appendMarkdown('**');
     markdown.appendText(entry.word);
     markdown.appendMarkdown('**');
@@ -66,24 +94,7 @@ function writeEntry(markdown, entry, config, mode) {
         markdown.appendMarkdown('\n\n');
         markdown.appendText('个人词表');
     }
-    for (const language of config.meanings) {
-        const definitions = entry['meaning_' + language] || [];
-        if (!definitions.length) continue;
-        const limit = mode === 'summary' ? 1 : mode === 'hover' ? 6 : definitions.length;
-        const chars = mode === 'summary' ? 400 : mode === 'hover' ? 600 : Infinity;
-        markdown.appendMarkdown('\n\n**');
-        markdown.appendText(MEANING_LABELS[language]);
-        markdown.appendMarkdown('**\n\n');
-        definitions.slice(0, limit).forEach((value, index) => {
-            if (index > 0) markdown.appendMarkdown('  \n');
-            if (limit > 1) markdown.appendMarkdown((index + 1) + '. ');
-            markdown.appendText(shortened(value, chars));
-        });
-        if (definitions.length > limit) {
-            markdown.appendMarkdown('  \n');
-            markdown.appendText('另有 ' + (definitions.length - limit) + ' 条释义');
-        }
-    }
+    writeMeaningsAndExample(markdown, entry, config.meanings, full ? Infinity : config.hoverMeaningLimit, full ? Infinity : 600);
 }
 
 function userEntry(word) {
@@ -112,11 +123,12 @@ async function completions(document, position, token) {
 
         const range = new vscode.Range(position.translate(0, -prefix.length), position);
         const items = entries.slice(0, config.maxResults).map(({ entry, match }, index) => {
-            const label = { label: entry.word, description: entry.reading };
+            const label = { label: entry.word, description: entry.reading === entry.word ? undefined : entry.reading };
             const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Text);
             const documentation = new vscode.MarkdownString();
-            writeEntry(documentation, entry, config, 'summary');
-            item.documentation = documentation;
+            if (entry.userWord) documentation.appendText('个人词表');
+            writeMeaningsAndExample(documentation, entry, config.meanings, config.completionMeaningLimit, 400);
+            if (documentation.value) item.documentation = documentation;
             item.detail = readingAndPos(entry);
             item.filterText = prefix + lookupKey(match).slice(key.length);
             item.insertText = entry.word;
@@ -147,7 +159,10 @@ async function findNear(document, position, config, token) {
     return undefined;
 }
 
-function activate(context) {
+async function activate(context) {
+    // Match language-specific providers at the same priority, so their suggestions
+    // do not prevent this provider from running. Settings still gate each request.
+    const completionSelector = [...await vscode.languages.getLanguages(), '*'];
     const output = vscode.window.createOutputChannel('Japanese Word Hint');
     context.subscriptions.push(output);
     const report = (operation, error) => output.appendLine(operation + '\n' + (error.stack || String(error)));
@@ -191,7 +206,7 @@ function activate(context) {
         const markdown = new vscode.MarkdownString();
         hit.entries.forEach((entry, index) => {
             if (index) markdown.appendMarkdown('\n\n---\n\n');
-            writeEntry(markdown, entry, config, 'full');
+            writeEntry(markdown, entry, config, true);
         });
         const page = await vscode.workspace.openTextDocument({ language: 'markdown', content: markdown.value });
         await vscode.window.showTextDocument(page, { preview: true });
@@ -202,7 +217,7 @@ function activate(context) {
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration(SECTION)) updateActive();
         }),
-        vscode.languages.registerCompletionItemProvider('*', {
+        vscode.languages.registerCompletionItemProvider(completionSelector, {
             async provideCompletionItems(document, position, token) {
                 try {
                     return await completions(document, position, token);
@@ -222,7 +237,7 @@ function activate(context) {
                     const markdown = new vscode.MarkdownString();
                     hit.entries.slice(0, 3).forEach((entry, index) => {
                         if (index) markdown.appendMarkdown('\n\n---\n\n');
-                        writeEntry(markdown, entry, config, 'hover');
+                        writeEntry(markdown, entry, config);
                     });
                     if (hit.entries.length > 3) {
                         markdown.appendMarkdown('\n\n');
