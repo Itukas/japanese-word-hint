@@ -65,3 +65,8 @@ test('accept alternate romaji spellings for the same reading', async () => {
         assert.ok(!(await dictionary.search(prefix, true)).some(({ entry }) => entry.word === '達者'), prefix);
     }
 });
+
+test('index the standalone wave-dash entry in the offline dictionary', async () => {
+    const hits = await dictionary.search('〜', true);
+    assert.ok(hits.some(({ entry }) => entry.id === '2859770' && entry.word === '〜'));
+});
