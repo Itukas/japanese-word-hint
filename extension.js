@@ -72,7 +72,7 @@ function writeMeaningsAndExample(markdown, entry, languages, limit, chars) {
         markdown.appendText(example.text);
     }
 
-    let separateFromHeading = !example;
+    let separateFromHeading = true;
     for (const language of languages) {
         const definitions = entry['meaning_' + language];
         if (!definitions?.length) continue;
