@@ -23,7 +23,7 @@
 
 ## 设置
 
-扩展界面跟随 VS Code 的显示语言，支持简体中文、繁体中文和日文，其他语言使用英文。词性始终使用日文，例如「一段動詞・自動詞」「ラ行五段動詞・他動詞」「形容詞」。释义语言由下方设置独立控制。
+扩展界面跟随 VS Code 的显示语言，支持简体中文和日文，其他语言使用英文。词性始终使用日文，例如「一段動詞・自動詞」「ラ行五段動詞・他動詞」「形容詞」。释义语言由下方设置独立控制。
 
 在 VS Code 按 Ctrl+, 打开设置，搜索 Japanese Word Hint。也可以在命令面板运行 **Preferences: Open User Settings (JSON)**，将需要覆盖的选项写入用户设置。只想在当前项目生效时，可写入项目的 `.vscode/settings.json`。
 
@@ -50,7 +50,7 @@
 
 | 配置项 | 默认值 | 作用 |
 | --- | --- | --- |
-| `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | 选择补全详情、悬停和完整词条的释义语言，按数组顺序展示。`jp` 对应日文（JP），`zh` 对应简体中文（CN），`zh-tw` 对应繁体中文（TW），`en` 对应英文（EN）。例如 `["zh", "jp"]` 会先显示中文，再显示日文。空数组隐藏释义和例句，单词、读音、词性及已开启的活用仍可显示。 |
+| `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | 选择补全详情、悬停和完整词条的释义语言，按数组顺序展示。`jp` 对应日文（JP），`zh` 对应简体中文（CN），`en` 对应英文（EN）。例如 `["zh", "jp"]` 会先显示中文，再显示日文。空数组隐藏释义和例句，单词、读音、词性及已开启的活用仍可显示。 |
 | `japaneseWordHint.completionMeaningLimit` | `1` | 补全详情中，每种已选语言最多显示的释义条数。接受非负整数，0 表示显示该语言的全部释义。 |
 | `japaneseWordHint.hoverMeaningLimit` | `6` | 悬停释义中，每种已选语言最多显示的释义条数。接受非负整数，0 表示显示该语言的全部释义。 |
 | `japaneseWordHint.showConjugations` | `false` | 开启后，在补全详情、悬停和完整词条的释义下方显示可识别的现代日语动词及形容词的常见活用。标签使用日文，例如「辞書形：食べる」「て形：食べて」「使役形：食べさせる」。 |
@@ -58,8 +58,6 @@
 「查看完整词条」会显示所选语言的全部释义。每种语言的多条释义排在同一行，空间不足时由 VS Code 自动换行。有匹配例句时，会在释义上方显示一条日文例句，两者之间空一行。例句来自 [Tatoeba](https://tatoeba.org/en/downloads) 及其贡献者，采用 [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/)。贡献者、原句 ID 和提取方法见[例句来源与许可](dictionary/README.md#日文例句)。
 
 活用根据 JMdict 的词性生成。词库未标出受支持的活用类别时，词条省略活用区。参见[文部科学省动词活用表](https://tsunagarujp.mext.go.jp/assets/download/conjugation_of_verbs_2_ver202404.pdf)和[东京大学 OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/search)。
-
-首次选择 zh-tw 时，扩展会下载约 31 MB 的词书 JSON，提取并缓存繁体中文释义。下载期间，其他已选语言仍可用；完成后重新触发补全或悬停即可看到 TW。下载中断可用命令面板里的 **Japanese Word Hint: 下载离线词库** 重试。
 
 ### 个人词表与忽略词
 
@@ -72,12 +70,12 @@
 
 ### 配置示例
 
-保留默认文件类型、额外启用 Java，补全显示日文和繁体中文各两条，悬停显示这两种语言的全部释义，同时开启活用。
+保留默认文件类型、额外启用 Java，补全显示日文和简体中文各两条，悬停显示这两种语言的全部释义，同时开启活用。
 
 ~~~json
 {
   "japaneseWordHint.languages": ["markdown", "latex", "plaintext", "java"],
-  "japaneseWordHint.meaningLanguages": ["jp", "zh-tw"],
+  "japaneseWordHint.meaningLanguages": ["jp", "zh"],
   "japaneseWordHint.completionMeaningLimit": 2,
   "japaneseWordHint.hoverMeaningLimit": 0,
   "japaneseWordHint.showConjugations": true,
@@ -88,7 +86,7 @@
 
 ## 下载词库 JSON
 
-可下载[完整词库 ZIP](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.0/tomoshi-vscode-dictionary-v2026-11-16.zip)，也可先查看[词条 JSON 样例](dictionary/sample.json)。解压后的 UTF-8 JSON 根对象包含 provenance、stats 和 entries。每个词条有 word、reading、romaji、pos、meaning_jp、meaning_zh、meaning_en、meaning_zh_tw，另有写法、读音变体和来源字段。日文释义有 70,672 条词条来自日语 Wiktionary、146,834 条词条来自 Tomoshi 基于 JMdict 的 AI 生成内容。四种释义各覆盖 217,506 条词条。
+可下载[完整词库 ZIP](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.0/tomoshi-vscode-dictionary-v2026-11-16.zip)，也可先查看[词条 JSON 样例](dictionary/sample.json)。解压后的 UTF-8 JSON 根对象包含 provenance、stats 和 entries。每个词条有 word、reading、romaji、pos、meaning_jp、meaning_zh、meaning_en、meaning_zh_tw，另有写法、读音变体和来源字段。日文释义有 70,672 条词条来自日语 Wiktionary、146,834 条词条来自 Tomoshi 基于 JMdict 的 AI 生成内容。完整词书共收录 217,506 条词条。
 
 扩展代码采用 GPL-3.0-only，词库采用 CC BY-SA 4.0。详见[词库来源与许可](dictionary/README.md)及[代码来源](THIRD_PARTY_NOTICES.md)。
 

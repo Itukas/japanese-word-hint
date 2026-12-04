@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "%description%",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",
@@ -74,13 +74,11 @@
             "enum": [
               "jp",
               "zh",
-              "zh-tw",
               "en"
             ],
             "enumDescriptions": [
               "%lang.jp%",
               "%lang.zh%",
-              "%lang.zh-tw%",
               "%lang.en%"
             ]
           },
