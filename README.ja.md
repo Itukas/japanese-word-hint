@@ -12,6 +12,8 @@ Markdown、LaTeX、プレーンテキストで taberu、たべ、食べを入力
 
 ## オプションの英語辞書
 
+VS Code のユーザー設定で英語辞書を有効にすると、初回検索時に[英語辞書のリリース](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04)からマニフェストと必要なファイルを取得します。別のローカル辞書も以下の手順で作成できます。
+
 インストール済みの English Word Hint 0.4.1 の `hint_data` フォルダーにある a–z JSON から辞書を作成します。
 
 ~~~sh
@@ -26,10 +28,10 @@ VS Code のユーザー設定で `japaneseWordHint.englishDictionarySource` に�
 | `japaneseWordHint.englishEnabled` | `false` | 検索と必要なデータのダウンロードを有効にします。オフにするとダウンロードを中止してメモリキャッシュを解放します。検証済みファイルは再利用できます。 |
 | `japaneseWordHint.englishMaxResults` | `20` | 英語の候補数の上限。1～1,000 件。 |
 | `japaneseWordHint.englishShowPhonetics` | `true` | 発音記号がある場合は候補の右側に表示します。 |
-| `japaneseWordHint.englishDictionarySource` | — | ローカルフォルダーの絶対パス、または再配布許諾済みのマニフェストの HTTPS URL。 |
-| `japaneseWordHint.englishManifestSha256` | — | ビルド時に表示されるマニフェストの SHA256。HTTPS の場合は必須です。 |
+| `japaneseWordHint.englishDictionarySource` | GitHub リリースのマニフェスト | ローカルフォルダーの絶対パス、または再配布許諾済みのマニフェストの HTTPS URL。 |
+| `japaneseWordHint.englishManifestSha256` | 公開マニフェストの SHA256 | ビルド時に表示されるマニフェストの SHA256。HTTPS の場合は必須です。 |
 
-再配布可能な辞書は、`manifest.json` と a–z の GZIP ファイルをまとめてバージョン付きの独立した Release に配置できます。検索に必要なファイルのみをダウンロードし、サイズと SHA256 を検証してオフラインで再利用します。ダウンロードを中止した場合は英語設定をオフにしてからオンにすると再試行できます。上流によると既存のデータには Oxford の辞書本文が含まれており、再配布許諾を確認できないため、ローカルで取り込めます。[英語辞書の出典とライセンス](THIRD_PARTY_NOTICES.md#optional-english-dictionary)を参照してください。
+再配布可能な辞書は、`manifest.json` と a–z の GZIP ファイルをまとめてバージョン付きの独立した Release に配置できます。検索に必要なファイルのみをダウンロードし、サイズと SHA256 を検証してオフラインで再利用します。ダウンロードを中止した場合は英語設定をオフにしてからオンにすると再試行できます。既定の英語辞書は再配布許諾を得たデータを別のリリースで公開しています。[英語辞書の出典とライセンス](THIRD_PARTY_NOTICES.md#optional-english-dictionary)を参照してください。
 
 ## 設定
 

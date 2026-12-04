@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "%description%",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",
@@ -159,13 +159,13 @@
         },
         "japaneseWordHint.englishDictionarySource": {
           "type": "string",
-          "default": "",
+          "default": "https://github.com/Itukas/japanese-word-hint/releases/download/english-dictionary-v2026-12-04/manifest.json",
           "scope": "application",
           "description": "%englishDictionarySource%"
         },
         "japaneseWordHint.englishManifestSha256": {
           "type": "string",
-          "default": "",
+          "default": "73474b7677026ce603e4bce4d64a4aaa17d4d2a65b71746c56ef5f60441d25e1",
           "scope": "application",
           "description": "%englishManifestSha256%"
         }

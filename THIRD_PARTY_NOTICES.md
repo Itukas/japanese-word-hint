@@ -22,8 +22,9 @@ The English importer accepts the letter shards produced by English Word Hint
 0.4.1. Its [data source notice](https://github.com/wushuaibuaa/vsautocomplete-en-en/blob/master/DATA_SOURCE.md)
 identifies the inherited definitions as Oxford dictionary content and states
 that the upstream project's GPL licence covers code only. This project
-distributes the importer and dictionary reader. The source English entries
-and derived English shards are excluded from the repository and VSIX.
+distributes the importer and dictionary reader in the VSIX. The authorized
+English dataset is distributed separately as release assets, with permission
+reported by the project owner.
 English Word Hint attributes its SUBTLEX-derived ranks to the
 [subtlex-word-frequencies package](https://www.npmjs.com/package/subtlex-word-frequencies)
 under ISC. For redistributable English datasets, follow the data owner's
