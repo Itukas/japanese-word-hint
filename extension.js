@@ -299,6 +299,10 @@ async function activate(context) {
             }
             const { abort, dictionary } = english;
             if (abort.signal.aborted) return [];
+            if (value === undefined) {
+                await dictionary.prepare();
+                return [];
+            }
             const matches = await dictionary.search(value, exact);
             return abort.signal.aborted || token?.isCancellationRequested ? [] : matches;
         } catch (error) {
@@ -372,6 +376,10 @@ async function activate(context) {
     }
 
     if (settings(vscode.window.activeTextEditor?.document.uri).enabled) void startDictionary();
+    const prepareEnglish = () => {
+        if (settings(vscode.window.activeTextEditor?.document.uri).enabled) void searchEnglish();
+    };
+    prepareEnglish();
     context.subscriptions.push({ dispose: () => {
         for (const download of activeDownloads) download.abort();
         clearEnglish();
@@ -436,7 +444,10 @@ async function activate(context) {
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration(SECTION)) updateActive();
             if (['englishEnabled', 'englishDictionarySource', 'englishManifestSha256', 'enabled']
-                .some(key => event.affectsConfiguration(SECTION + '.' + key))) clearEnglish();
+                .some(key => event.affectsConfiguration(SECTION + '.' + key))) {
+                clearEnglish();
+                prepareEnglish();
+            }
             if (event.affectsConfiguration(SECTION + '.enabled') && !attempted &&
                 settings(vscode.window.activeTextEditor?.document.uri).enabled) void startDictionary();
         }),

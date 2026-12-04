@@ -81,19 +81,30 @@ test('local manifests and shards support ranked prefix and exact-cased homograph
     await assert.rejects(dictionary(root).search('re'), /size or SHA256/u);
 });
 
-test('HTTPS downloads only requested shards and reuses checked files offline', async t => {
+test('HTTPS downloads the full dictionary in one progress operation and reuses it offline', async t => {
     const root = await directory(t);
     const source = 'https://example.test/release/manifest.json';
-    const requests = fakeHttps(t, { '/release/manifest.json': manifest, '/release/r.json.gz': shard });
-    const remote = dictionary(root, { source });
+    const other = gzipSync(JSON.stringify([adapt({ name: 'apple', senses: [] }, 'a')]));
+    const full = JSON.parse(manifest);
+    full.shards.a = { size: other.length, sha256: digest(other) };
+    const bytes = Buffer.from(JSON.stringify(full));
+    const requests = fakeHttps(t, { '/release/manifest.json': bytes, '/release/r.json.gz': shard, '/release/a.json.gz': other });
+    let operations = 0;
+    const signal = new AbortController().signal;
+    const options = { source, manifestHash: digest(bytes), withProgress: operation => {
+        operations++;
+        return operation(signal, () => {});
+    } };
+    const remote = dictionary(root, options);
     assert.deepEqual(requests, []);
-    assert.deepEqual(await remote.search('ap'), []);
-    assert.deepEqual(requests, ['/release/manifest.json']);
+    await remote.prepare();
+    assert.deepEqual([...requests].sort(), ['/release/a.json.gz', '/release/manifest.json', '/release/r.json.gz']);
+    assert.equal(operations, 1);
     const matches = await Promise.all([remote.search('re'), remote.search('resume', true)]);
     assert.equal(matches[0][0].entry.word, 'resume');
-    assert.deepEqual(requests, ['/release/manifest.json', '/release/r.json.gz']);
-    assert.equal((await dictionary(root, { source }).search('re')).length, 2);
-    assert.equal(requests.length, 2);
+    assert.equal((await dictionary(root, options).search('re')).length, 2);
+    assert.equal(requests.length, 3);
+    assert.equal(operations, 1);
 });
 
 test('HTTPS rejects a mismatched manifest and same-sized corrupted shard', async t => {
