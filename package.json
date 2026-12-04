@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "日语单词本地补全与释义，支持假名、汉字、罗马字和日中英释义。",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",

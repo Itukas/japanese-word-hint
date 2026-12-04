@@ -90,7 +90,7 @@ function writeConjugations(markdown, entry, config) {
     if (markdown.value) markdown.appendMarkdown('\n\n');
     for (const [index, [label, form]] of forms.entries()) {
         if (index) markdown.appendMarkdown('  \n');
-        markdown.appendMarkdown('**' + label + '：**');
+        markdown.appendMarkdown('**' + label + '**：');
         markdown.appendText(form);
     }
 }
