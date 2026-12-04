@@ -2,9 +2,19 @@
 
 [English](README.md) · 简体中文 · [日本語](README.ja.md)
 
-在 VS Code 输入罗马字、假名或汉字时，从本地词库补全日语单词。候选详情可显示读音、罗马字、词性及日文、简体中文、英文释义，悬停可以查词。
+在 VS Code 里补全日语和英语单词，悬停即可查词。词库下载完成后可离线使用，默认支持 Markdown、纯文本和 LaTeX。
+
+- **日语** · 支持假名、汉字和罗马字输入，可查看读音、音调、释义、例句，以及可选的活用。
+- **英语** · 在用户设置勾选 `japaneseWordHint.englishEnabled`，输入 `hell` 试试补全 `hello`。候选右侧会显示可用音标，悬停可查释义和用法。英文词库有 37,903 条词，首次开启会一次下载约 8.2 MB。
+
+## 可以拿来做什么
+
+- **上班摸鱼背单词** · 任务间隙打开一个 Markdown 草稿，随手记几个日语或英语单词。
+- **写双语笔记和草稿** · 写会议记录、技术文档或邮件时，遇到生词直接在编辑器里查。
+- **练日语和英语** · 边输入边查日语音调、例句和活用，或核对英语音标和用法。
+
 ## 使用示例
-<img width="761" height="374" alt="test1" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
+<img width="761" height="374" alt="Japanese word completion and dictionary details" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
 
 ## 安装
 
@@ -24,6 +34,8 @@
 ## 可选英文词典
 
 在 VS Code 用户设置中勾选 **启用英文词典**。开启后会从[英文词库 Release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04)一次下载完整词库（约 8.2 MB）。也可按下文构建并使用自己的本机词库。
+
+### 使用自己的英文词库
 
 从本机 English Word Hint 0.4.1 扩展的 `hint_data` 文件夹读取 a–z JSON 分片。在 PowerShell 中运行：
 
@@ -54,7 +66,7 @@ npm run build:english -- "$env:USERPROFILE\.vscode\extensions\wushuaibuaa.autoco
 
 | 配置项 | 默认值 | 作用 |
 | --- | --- | --- |
-| `japaneseWordHint.enabled` | `true` | 扩展总开关。关闭后，日语补全、悬停释义及右键词典菜单停用。 |
+| `japaneseWordHint.enabled` | `true` | 扩展总开关。关闭后，词典补全、悬停释义及右键词典菜单停用。 |
 | `japaneseWordHint.completionEnabled` | `true` | 控制词典补全。关闭后仍可悬停查词。 |
 | `japaneseWordHint.hoverEnabled` | `true` | 单独控制鼠标悬停释义。关闭后仍可使用补全和右键菜单的「查看完整词条」。 |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | 扩展启用的 VS Code 编辑器语言 ID。可加入 `java`、`python` 等。此数组是完整列表，添加一种语言时要一并保留仍需启用的语言。空数组停用本扩展的补全、悬停和右键词典菜单。 |
@@ -63,7 +75,7 @@ npm run build:english -- "$env:USERPROFILE\.vscode\extensions\wushuaibuaa.autoco
 
 | 配置项 | 默认值 | 作用 |
 | --- | --- | --- |
-| `japaneseWordHint.romajiEnabled` | `true` | 启用罗马字补全和查词。关闭后仍能用假名和汉字。英文补全扩展可以独立运行。 |
+| `japaneseWordHint.romajiEnabled` | `true` | 启用罗马字补全和查词。关闭后仍能用假名和汉字，已启用的英文词典也可继续使用。 |
 | `japaneseWordHint.minPrefixLength` | `2` | 补全前缀的最低字符数，范围 1–10。默认输入两个字符才给出候选，例如 たべ、食べ或 ta。Ctrl+Space 手动触发时也遵循此限制。 |
 | `japaneseWordHint.maxResults` | `100` | 每次最多提供的日语补全候选数，范围 1–1000。此项只限制 Japanese Word Hint 的候选数。 |
 

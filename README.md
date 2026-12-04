@@ -2,11 +2,20 @@
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-Japanese word completion for VS Code. Type romaji, kana, or kanji to find readings, definitions, and example sentences. The interface follows the VS Code display language for Japanese, Simplified Chinese, with English as the default. Parts of speech are shown in Japanese, such as 一段動詞, ラ行五段動詞, and 形容詞.
+Japanese and English word completion and dictionary lookup in VS Code. Both dictionaries work offline after setup, including in Markdown, plain text, and LaTeX.
+
+- **Japanese** · Type kana, kanji, or romaji. Check readings, pitch accent, definitions, examples, and optional conjugations.
+- **English** · Enable `japaneseWordHint.englishEnabled` in User Settings, then try `hell` → `hello`. Available phonetics appear beside the suggestion, and hovering shows definitions and usage. The 37,903-entry dictionary downloads once (about 8.2 MB).
+
+## What you can use it for
+
+- **A quick vocabulary break at work** · Learn a few words between tasks in a Markdown scratchpad.
+- **Bilingual notes and drafts** · Write meeting notes, documentation, or email drafts and look up unfamiliar words in the editor.
+- **Language study** · Review Japanese pitch accent and conjugations or check English pronunciation and usage as you type.
 
 ## Usage example
 
-<img width="761" height="374" alt="test1" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
+<img width="761" height="374" alt="Japanese word completion and dictionary details" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
 
 ## Installation and first launch
 
@@ -17,6 +26,8 @@ In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食�
 ## Optional English dictionary
 
 Check **English Enabled** in VS Code User Settings. Enabling it downloads the complete English dictionary (about 8.2 MB) from the [English dictionary release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04). To use a different local dictionary, build it as follows.
+
+### Use your own English dictionary
 
 Build a local dictionary from the installed English Word Hint 0.4.1 extension's a–z files.
 
