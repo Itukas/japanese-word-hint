@@ -64,7 +64,10 @@ function shortened(text, limit) {
 }
 
 function readingAndPos(entry) {
-    const kana = entry.reading === entry.word ? undefined : entry.reading;
+    const accents = entry.id ? require('./dictionary/pitch-accents.json')[entry.id] : undefined;
+    const notation = accents?.map(value => value === 0 ? '⓪'
+        : value <= 20 ? String.fromCodePoint(0x245f + value) : '[' + value + ']').join('');
+    const kana = notation ? entry.reading + notation : entry.reading === entry.word ? undefined : entry.reading;
     const reading = [kana, entry.romaji].filter(Boolean).join(' / ');
     return [reading, entry.pos?.map(japanesePos).join('・')].filter(Boolean).join(' · ');
 }

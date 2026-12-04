@@ -15,3 +15,8 @@
 examples.json 的日文句子来自 [Tatoeba](https://tatoeba.org/en/downloads) 和各句贡献者，按 [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/) 使用。该文件独立于 Tomoshi 词库。每条保留句子 ID（id）、未经改写的原文（text）和贡献者用户名（author）。将 id 代入 `https://tatoeba.org/ja/sentences/show/<id>` 即可查看 Tatoeba 原句和贡献者。
 
 使用 [Tatoeba 日文索引](https://downloads.tatoeba.org/exports/jpn_indices.tar.bz2) 按词条 ID 或明确的写法与假名匹配，句子原文和归因来自 [日文详细导出](https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences_detailed.tsv.bz2)。优先选常用义项、已核对且长度适合界面阅读的例句。匹配与选择由 scripts/extract-examples.py 完成，输入为词库 JSON、索引压缩包和日文详细导出，输出为 dictionary/examples.json。
+
+
+## 日本語の高低アクセント
+
+音调位置数据来自 Uros O. 的 [Kanjium](https://github.com/mifunetoshiro/kanjium)，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分发。使用的[原始数据版本](https://github.com/mifunetoshiro/kanjium/blob/9ebca4589565c696e7c39e089e2e928ad65f678c/data/source_files/raw/accents.txt)按词条的默认写法和假名精确匹配，去除重复音调值，转换成按词条 ID 索引的 JSON。构建脚本为 scripts/extract-pitch-accents.py。
