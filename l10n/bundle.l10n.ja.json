@@ -15,5 +15,9 @@
   "Hover lookup failed": "ホバー検索に失敗しました",
   "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint のオフライン辞書が利用可能になりました。",
   "Japanese Word Hint is downloading English dictionary data.": "Japanese Word Hint の英語辞書データをダウンロードしています。",
-  "English dictionary lookup failed": "英語辞書の検索に失敗しました"
+  "English dictionary lookup failed": "英語辞書の検索に失敗しました",
+  "Japanese Word Hint is downloading Korean dictionary data.": "Japanese Word Hint が韓国語辞書をダウンロードしています。",
+  "Korean dictionary lookup failed": "韓国語辞書の検索に失敗しました",
+  "Examples": "例文",
+  "Dictionary forms": "辞書収録の活用形"
 }

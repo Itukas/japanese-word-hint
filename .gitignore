@@ -2,3 +2,4 @@ node_modules/
 dictionary/runtime/
 /english-dictionary/
 *.vsix
+/korean-dictionary-*/

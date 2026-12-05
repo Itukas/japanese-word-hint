@@ -7,3 +7,4 @@ dictionary/sample.json
 dictionary/runtime/**
 /english-dictionary/**
 dictionary/examples.json
+/korean-dictionary-*/**

@@ -15,5 +15,9 @@
   "Hover lookup failed": "悬停查词失败",
   "Japanese Word Hint offline dictionary is ready.": "Japanese Word Hint 离线词库已就绪。",
   "Japanese Word Hint is downloading English dictionary data.": "Japanese Word Hint 正在下载英文词典数据。",
-  "English dictionary lookup failed": "英文词典查找失败"
+  "English dictionary lookup failed": "英文词典查找失败",
+  "Japanese Word Hint is downloading Korean dictionary data.": "Japanese Word Hint 正在下载韩语词库。",
+  "Korean dictionary lookup failed": "韩语词典查询失败",
+  "Examples": "例句",
+  "Dictionary forms": "词典收录的活用"
 }

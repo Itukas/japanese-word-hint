@@ -31,7 +31,8 @@
     "build": "node scripts/build-dictionary.js",
     "test": "node --test",
     "package": "vsce package",
-    "build:english": "node scripts/build-english-dictionary.js"
+    "build:english": "node scripts/build-english-dictionary.js",
+    "build:korean": "node scripts/build-korean-dictionary.js"
   },
   "contributes": {
     "configuration": {
@@ -156,6 +157,55 @@
           "type": "boolean",
           "default": true,
           "description": "%englishShowPhonetics%"
+        },
+        "japaneseWordHint.koreanEnabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "%koreanEnabled%"
+        },
+        "japaneseWordHint.koreanMaxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 20,
+          "description": "%koreanMaxResults%"
+        },
+        "japaneseWordHint.koreanRomajiEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "%koreanRomajiEnabled%"
+        },
+        "japaneseWordHint.koreanShowConjugations": {
+          "type": "boolean",
+          "default": true,
+          "description": "%koreanShowConjugations%"
+        },
+        "japaneseWordHint.koreanMeaningLanguages": {
+          "type": "array",
+          "default": [
+            "ko",
+            "zh",
+            "ja",
+            "en"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "zh",
+              "ja",
+              "en"
+            ],
+            "enumDescriptions": [
+              "%lang.ko%",
+              "%lang.zh%",
+              "%lang.jp%",
+              "%lang.en%"
+            ]
+          },
+          "description": "%koreanMeaningLanguages%"
         }
       }
     },

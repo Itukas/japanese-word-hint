@@ -106,3 +106,18 @@ VS Code の設定画面で **Japanese Word Hint** を検索してください。
 ## 辞書データとライセンス
 
 辞書は [Tomoshi v2026-11-16](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16) をもとにしています。[辞書 JSON 一式](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.7/tomoshi-vscode-dictionary-v2026-11-16.zip)では、語義を収録しています。拡張機能のソースコードは GPL-3.0-only、辞書データは CC BY-SA 4.0、Tatoeba の例文は CC BY 2.0 France です。[辞書の出典](dictionary/README.md)と[ソースコードの告知](THIRD_PARTY_NOTICES.md)をご覧ください。
+
+## オプションの韓国語オフライン辞書
+
+`japaneseWordHint.koreanEnabled`（既定は無効）を有効にすると、辞書データを別途ダウンロードして SHA256 で検証します。ダウンロード後はオフラインで検索できます。無効化するとダウンロードを中止し、メモリ上のキャッシュを解放します。検証済みファイルは再利用できます。
+
+ハングル 1 音節から補完でき、既定では最大 20 件です。合成済み・分解済みのハングルと互換字母に対応します。完全な音節の後ろに初声を入力すると候補を絞れます。ホバーで発音、品詞、韓・中・日・英の語義、例文を確認できます。右クリックメニューから辞書項目全体を開くと、すべての語義と同綴異義語を確認できます。
+
+| 設定 | 既定値 | 内容 |
+| --- | --- | --- |
+| `japaneseWordHint.koreanMaxResults` | `20` | 韓国語の候補数の上限。 |
+| `japaneseWordHint.koreanRomajiEnabled` | `false` | ローマ字 2 文字から検索します。ハングルの綴りと辞書の発音を基にした近似表記を使います。 |
+| `japaneseWordHint.koreanShowConjugations` | `true` | 辞書に収録されている活用形を表示します。ホバーでは見出し語を検索します。 |
+| `japaneseWordHint.koreanMeaningLanguages` | `["ko", "zh", "ja", "en"]` | 語義の表示言語と順序を指定します。 |
+
+[データの出典と辞書のビルド方法](dictionary/KOREAN-NOTICE.md)
