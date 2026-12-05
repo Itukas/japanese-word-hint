@@ -75,6 +75,29 @@ VS Code の設定画面で **Japanese Word Hint** を検索してください。
 }
 ~~~
 
+### ファイルの種類と言語 ID
+
+日本語と英語の補完、ホバー検索、右クリックメニューに共通の設定です。英語辞書は別途有効にします。
+
+対象はエディターの言語モードで判定します。VS Code のステータスバーまたはコマンドパレットの **Change Language Mode** で確認できます。登録済みの言語 ID を指定できます。たとえば `.tsx` は `typescriptreact` です。言語モードが見つからない場合は、そのモードを提供する拡張機能をインストールしてください。
+
+| ファイルの種類 | 言語 ID |
+| --- | --- |
+| 既定で有効 | `markdown`, `latex`, `plaintext` |
+| よく使われる追加例 | `java`, `python`, `javascript`, `javascriptreact`, `typescript`, `typescriptreact`, `c`, `cpp`, `csharp`, `go`, `rust`, `sql`, `html`, `json`, `jsonc`, `yaml` |
+
+配列は既定の一覧を置き換えます。既定の言語を残して Java と Python を追加するには、ユーザー設定またはワークスペース設定に次のように記述します。
+
+~~~json
+{
+  "japaneseWordHint.languages": ["markdown", "latex", "plaintext", "java", "python"]
+}
+~~~
+
+空の配列 `[]` を指定すると、これらの機能が無効になります。候補が自動で出ない場合は `Ctrl+Space` で表示できます。
+
+[VS Code Language Identifiers](https://code.visualstudio.com/docs/languages/identifiers)
+
 ## 辞書データとライセンス
 
 辞書は [Tomoshi v2026-11-16](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16) をもとにしています。[辞書 JSON 一式](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.7/tomoshi-vscode-dictionary-v2026-11-16.zip)では、語義を収録しています。拡張機能のソースコードは GPL-3.0-only、辞書データは CC BY-SA 4.0、Tatoeba の例文は CC BY 2.0 France です。[辞書の出典](dictionary/README.md)と[ソースコードの告知](THIRD_PARTY_NOTICES.md)をご覧ください。
