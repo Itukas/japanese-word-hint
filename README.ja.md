@@ -61,7 +61,7 @@ VS Code の設定画面で **Japanese Word Hint** を検索してください。
 | `japaneseWordHint.romajiEnabled` | `true` | ローマ字で補完や検索を行います。オフでも、かなと漢字は使えます。 |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | 補完・ホバー・メニューを有効にする VS Code の言語 ID です。Java などを追加する場合は、使う言語をすべて指定します。 |
 | `japaneseWordHint.minPrefixLength` | `2` | 補完に必要な最小文字数（1～10）。手動で補完を開く場合にも適用されます。 |
-| `japaneseWordHint.maxResults` | `100` | 一度に表示する日本語補完候補の上限（1～1,000）。 |
+| `japaneseWordHint.maxResults` | `20` | 一度に表示する日本語補完候補の上限（1～1,000）。 |
 | `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | 語義の言語と表示順を指定します。jp は日本語（JP）、zh は簡体字中国語（CN）、en は英語（EN）です。空の配列では語義と例文を表示しません。 |
 | `japaneseWordHint.completionMeaningLimit` | `1` | 補完詳細に表示する言語ごとの語義の上限。0 ですべて表示します。 |
 | `japaneseWordHint.hoverMeaningLimit` | `6` | ホバーに表示する言語ごとの語義の上限。0 ですべて表示します。辞書項目の全表示では選んだ言語の全語義が表示されます。 |
