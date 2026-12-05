@@ -105,7 +105,7 @@
 | --- | --- | --- |
 | `japaneseWordHint.romajiEnabled` | `true` | 启用罗马字补全和查词。关闭后仍能用假名和汉字，已启用的英文词典也可继续使用。 |
 | `japaneseWordHint.minPrefixLength` | `2` | 补全前缀的最低字符数，范围 1–10。默认输入两个字符才给出候选，例如 たべ、食べ或 ta。Ctrl+Space 手动触发时也遵循此限制。 |
-| `japaneseWordHint.maxResults` | `100` | 每次最多提供的日语补全候选数，范围 1–1000。此项只限制 Japanese Word Hint 的候选数。 |
+| `japaneseWordHint.maxResults` | `20` | 每次最多提供的日语补全候选数，范围 1–1000。此项只限制 Japanese Word Hint 的候选数。 |
 
 罗马字兼容常见的输入法拼法。例如 `tassha`、`tassya`、`tasshya` 都能补全「達者」，`huzisan` 和 `fujisan` 都能补全「富士山」。VS Code 的 `editor.quickSuggestions` 控制是否自动弹出候选列表。若关闭自动提示，可用 Ctrl+Space 手动调用。
 

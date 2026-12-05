@@ -66,7 +66,7 @@ function settings(uri) {
         completionMeaningLimit: meaningLimit('completionMeaningLimit', 1),
         hoverMeaningLimit: meaningLimit('hoverMeaningLimit', 6),
         minPrefixLength: bounded('minPrefixLength', 2, 10),
-        maxResults: bounded('maxResults', 100, 1000),
+        maxResults: bounded('maxResults', 20, 1000),
         userWords: [...new Set(words('userWords'))],
         ignoredWords: new Set(words('ignoredWords').map(lookupKey))
     };

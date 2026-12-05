@@ -65,7 +65,7 @@ Open VS Code Settings and search for **Japanese Word Hint**. To edit JSON direct
 | `japaneseWordHint.romajiEnabled` | `true` | Enable romaji completion and lookup. Kana and kanji remain available when disabled. |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | VS Code language IDs that enable completion, hover, and the context menu. Supply the complete list when adding Java or another language. |
 | `japaneseWordHint.minPrefixLength` | `2` | Minimum number of characters for completion, 1–10. Applies to manual completion as well. |
-| `japaneseWordHint.maxResults` | `100` | Maximum number of Japanese suggestions per request, 1–1,000. |
+| `japaneseWordHint.maxResults` | `20` | Maximum number of Japanese suggestions per request, 1–1,000. |
 | `japaneseWordHint.meaningLanguages` | `["jp", "zh", "en"]` | Display order and languages. jp is Japanese (JP), zh is Simplified Chinese (CN), and en is English (EN). An empty list hides definitions and example sentences. |
 | `japaneseWordHint.completionMeaningLimit` | `1` | Definitions per selected language in completion details. Use 0 for all definitions. |
 | `japaneseWordHint.hoverMeaningLimit` | `6` | Definitions per selected language on hover. Use 0 for all definitions. The full entry always shows all definitions in the selected languages. |
