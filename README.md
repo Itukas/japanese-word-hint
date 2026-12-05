@@ -17,6 +17,22 @@ Japanese and English word completion and dictionary lookup in VS Code. Both dict
 
 <img width="761" height="374" alt="Japanese word completion and dictionary details" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
 
+### Hover to look up a word
+
+**All three screenshots show definitions opened simply by hovering over the word or romaji in the editor.** English entries separate numbered senses and examples where the dictionary marks them. Japanese example sentences start with the bold **例文** label on the same line.
+
+**English · `keep`**
+
+![English · keep](images/hover-english-keep.png)
+
+**Japanese · `kaihou` → 開放**
+
+![Japanese · kaihou → 開放](images/hover-japanese-kaihou.png)
+
+**Japanese · 躊躇う**
+
+![Japanese · 躊躇う](images/hover-japanese-tamerau.png)
+
 ## Installation and first launch
 
 Download the VSIX from [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest), then run **Extensions: Install from VSIX...** in the VS Code Command Palette. When first enabled, the lightweight extension downloads and verifies the offline dictionary from GitHub (about 84 MB, 217,506 entries). Completion and lookup work offline once it has been cached.

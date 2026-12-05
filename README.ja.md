@@ -13,6 +13,22 @@ VS Code で日本語と英語の入力補完や辞書検索ができます。辞
 - **二言語のメモや下書き** · 議事録、技術文書、メールを作成しながら単語を確認する。
 - **語学の練習** · 入力しながら日本語のアクセントや活用、英語の発音記号や用法を調べる。
 
+### ホバーで単語を調べる
+
+**以下の 3 枚は、単語やローマ字にマウスカーソルを合わせるだけで語義が表示される例です。** 英語の辞書項目では、番号付きの語義や用例を区切って表示します。日本語の例文には、同じ行の先頭に太字の **例文** を表示します。
+
+**英語 · `keep`**
+
+![英語 · keep](images/hover-english-keep.png)
+
+**日本語 · `kaihou` → 開放**
+
+![日本語 · kaihou → 開放](images/hover-japanese-kaihou.png)
+
+**日本語 · 躊躇う**
+
+![日本語 · 躊躇う](images/hover-japanese-tamerau.png)
+
 ## インストールと初回起動
 
 [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest) から VSIX をダウンロードし、VS Code のコマンドパレットで **Extensions: Install from VSIX...** を実行します。軽量版は初回の有効化時に、GitHub から辞書（約 84 MB、217,506 項目）をダウンロードして検証します。保存後はオフラインで補完や検索ができます。
