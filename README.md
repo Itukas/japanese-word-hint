@@ -79,6 +79,29 @@ The definition languages are independent of the VS Code display language.
 }
 ~~~
 
+### File types and language IDs
+
+The setting applies to both Japanese and English completion, hover, and the context menu. English lookup also requires **English Enabled**.
+
+VS Code uses the active editor's language mode. Check or change it in the status bar or with **Change Language Mode** (`Ctrl+K`, then `M` on Windows/Linux). You can add any registered language ID. For example, `.tsx` uses `typescriptreact`. If a mode is missing, install an extension that registers it.
+
+| File types | Language IDs |
+| --- | --- |
+| Enabled by default | `markdown`, `latex`, `plaintext` |
+| Common additions | `java`, `python`, `javascript`, `javascriptreact`, `typescript`, `typescriptreact`, `c`, `cpp`, `csharp`, `go`, `rust`, `sql`, `html`, `json`, `jsonc`, `yaml` |
+
+Keep the defaults in the array if you still want them. For example, to add Java and Python to your user or workspace settings:
+
+~~~json
+{
+  "japaneseWordHint.languages": ["markdown", "latex", "plaintext", "java", "python"]
+}
+~~~
+
+An empty array disables these editor features. In code files, use `Ctrl+Space` if suggestions do not open automatically.
+
+[VS Code Language Identifiers](https://code.visualstudio.com/docs/languages/identifiers)
+
 ## Dictionary data and licenses
 
 The dictionary is based on [Tomoshi v2026-11-16](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16). The [complete JSON download](https://github.com/Itukas/japanese-word-hint/releases/download/v0.1.7/tomoshi-vscode-dictionary-v2026-11-16.zip) contains dictionary data for all 217,506 entries. The extension source is GPL-3.0-only, dictionary data is CC BY-SA 4.0, and example sentences come from Tatoeba under CC BY 2.0 France. See the [dictionary notices](dictionary/README.md) and [source code notices](THIRD_PARTY_NOTICES.md).

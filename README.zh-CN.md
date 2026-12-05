@@ -71,6 +71,29 @@ npm run build:english -- "$env:USERPROFILE\.vscode\extensions\wushuaibuaa.autoco
 | `japaneseWordHint.hoverEnabled` | `true` | 单独控制鼠标悬停释义。关闭后仍可使用补全和右键菜单的「查看完整词条」。 |
 | `japaneseWordHint.languages` | `["markdown", "latex", "plaintext"]` | 扩展启用的 VS Code 编辑器语言 ID。可加入 `java`、`python` 等。此数组是完整列表，添加一种语言时要一并保留仍需启用的语言。空数组停用本扩展的补全、悬停和右键词典菜单。 |
 
+### 文件类型与语言 ID
+
+此设置同时控制日语和英语的补全、悬停查词和右键词典菜单。英语还需单独勾选「启用英文词典」。
+
+扩展按当前编辑器的语言模式识别文件。点击 VS Code 右下角的语言名称，或在命令面板运行 **Change Language Mode（更改语言模式）**。任何已注册的语言 ID 都可以添加，例如 `.tsx` 对应 `typescriptreact`。如果找不到对应语言模式，先安装提供该模式的扩展。
+
+| 文件类型 | 语言 ID |
+| --- | --- |
+| 默认启用 | `markdown`, `latex`, `plaintext` |
+| 常见可添加项 | `java`, `python`, `javascript`, `javascriptreact`, `typescript`, `typescriptreact`, `c`, `cpp`, `csharp`, `go`, `rust`, `sql`, `html`, `json`, `jsonc`, `yaml` |
+
+这个数组会替换默认列表。想保留默认文件类型，并添加 Java 和 Python，可以在用户设置或工作区设置中写入：
+
+~~~json
+{
+  "japaneseWordHint.languages": ["markdown", "latex", "plaintext", "java", "python"]
+}
+~~~
+
+设为空数组 `[]` 会停用这些编辑器功能。代码文件没有自动弹出候选时，可以按 `Ctrl+Space` 手动触发。
+
+[VS Code Language Identifiers](https://code.visualstudio.com/docs/languages/identifiers)
+
 ### 触发方式与候选数量
 
 | 配置项 | 默认值 | 作用 |
