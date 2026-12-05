@@ -22,7 +22,5 @@
   "command.downloadDictionary": "オフライン辞書をダウンロード",
   "englishEnabled": "英語辞書の入力補完とホバー検索を有効にします。",
   "englishMaxResults": "1 回に表示する英語の補完候補の最大数。",
-  "englishShowPhonetics": "英語の補完候補の右側に発音記号を表示します。",
-  "englishDictionarySource": "英語辞書フォルダーの絶対パス、または配布許諾済みの英語辞書マニフェストの HTTPS URL。空欄の場合は英語辞書を読み込みません。",
-  "englishManifestSha256": "英語辞書マニフェストの SHA256。HTTPS の場合は必須です。"
+  "englishShowPhonetics": "英語の補完候補の右側に発音記号を表示します。"
 }

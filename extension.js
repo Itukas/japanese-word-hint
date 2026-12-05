@@ -14,6 +14,8 @@ const { cacheDirectory, readInstalled, installDictionary } = require('./lib/dict
 const { japanesePos } = require('./lib/part-of-speech');
 
 const SECTION = 'japaneseWordHint';
+const ENGLISH_MANIFEST = 'https://github.com/Itukas/japanese-word-hint/releases/download/english-dictionary-v2026-12-04/manifest.json';
+const ENGLISH_MANIFEST_SHA256 = '73474b7677026ce603e4bce4d64a4aaa17d4d2a65b71746c56ef5f60441d25e1';
 const LANGUAGES = ['markdown', 'latex', 'plaintext'];
 const MEANING_LABELS = { jp: 'JP', zh: 'CN', en: 'EN' };
 const DEFAULT_MEANINGS = ['jp', 'zh', 'en'];
@@ -111,6 +113,10 @@ function writeConjugations(markdown, entry, config) {
 
 function writeEntry(markdown, entry, examples, config, full = false) {
     markdown.appendMarkdown('**');
+    if (entry.inflectedFrom) {
+        markdown.appendText(entry.inflectedFrom);
+        markdown.appendMarkdown('** → **');
+    }
     markdown.appendText(entry.word);
     markdown.appendMarkdown('**');
     if (entry.english) {
@@ -226,7 +232,8 @@ async function findEnglishNear(document, position, config, token, search) {
     const target = englishTarget(line, position.character);
     if (!target || config.ignoredWords.has(lookupKey(target.text))) return undefined;
     const matches = await search(target.text, true, token);
-    return matches.length ? { entries: matches.map(({ entry }) => entry), target } : undefined;
+    const entries = matches.map(({ entry }) => entry).filter(entry => !config.ignoredWords.has(lookupKey(entry.word)));
+    return entries.length ? { entries, target } : undefined;
 }
 
 function combinedHit(japanese, english) {
@@ -277,14 +284,12 @@ async function activate(context) {
         if (token?.isCancellationRequested) return [];
         const config = vscode.workspace.getConfiguration(SECTION);
         if (!config.get('englishEnabled', false)) return [];
-        const source = config.get('englishDictionarySource', '').trim();
-        if (!source) return [];
         try {
             if (!english) {
                 const abort = new AbortController();
                 const dictionary = new EnglishDictionary({
-                    source,
-                    manifestHash: config.get('englishManifestSha256', '').trim(),
+                    source: ENGLISH_MANIFEST,
+                    manifestHash: ENGLISH_MANIFEST_SHA256,
                     storage,
                     signal: abort.signal,
                     withProgress: operation => downloadEnglish(operation, abort)
@@ -297,7 +302,7 @@ async function activate(context) {
                 await dictionary.prepare();
                 return [];
             }
-            const matches = await dictionary.search(value, exact);
+            const matches = exact ? await dictionary.searchHover(value) : await dictionary.search(value);
             return abort.signal.aborted || token?.isCancellationRequested ? [] : matches;
         } catch (error) {
             if (error.name !== 'AbortError') report(t('English dictionary lookup failed'), error);
@@ -437,7 +442,7 @@ async function activate(context) {
         vscode.window.onDidChangeActiveTextEditor(updateActive),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration(SECTION)) updateActive();
-            if (['englishEnabled', 'englishDictionarySource', 'englishManifestSha256', 'enabled']
+            if (['englishEnabled', 'enabled']
                 .some(key => event.affectsConfiguration(SECTION + '.' + key))) {
                 clearEnglish();
                 prepareEnglish();

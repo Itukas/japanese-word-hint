@@ -22,7 +22,5 @@
   "command.downloadDictionary": "Download Offline Dictionary",
   "englishEnabled": "Enable the optional English dictionary for completion and hover.",
   "englishMaxResults": "Maximum number of English completion suggestions per request.",
-  "englishShowPhonetics": "Show English phonetics beside the headword in the suggestion list.",
-  "englishDictionarySource": "Absolute path to a local English dictionary folder, or HTTPS URL of an authorized English manifest. An empty value disables the English data source.",
-  "englishManifestSha256": "SHA256 of the English manifest, required for HTTPS sources."
+  "englishShowPhonetics": "Show English phonetics beside the headword in the suggestion list."
 }
