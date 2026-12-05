@@ -22,5 +22,11 @@
   "command.downloadDictionary": "Download Offline Dictionary",
   "englishEnabled": "Enable the optional English dictionary for completion and hover.",
   "englishMaxResults": "Maximum number of English completion suggestions per request.",
-  "englishShowPhonetics": "Show English phonetics beside the headword in the suggestion list."
+  "englishShowPhonetics": "Show English phonetics beside the headword in the suggestion list.",
+  "koreanEnabled": "Enable the optional offline Korean dictionary. Enabling downloads the dictionary data separately.",
+  "koreanMaxResults": "Maximum number of Korean completion suggestions.",
+  "koreanRomajiEnabled": "Enable Latin-letter romanized lookup for Korean. It is disabled by default to avoid overlap with Japanese and English suggestions.",
+  "koreanShowConjugations": "Show inflected forms recorded in the Korean dictionary.",
+  "koreanMeaningLanguages": "Korean definition and translation languages, in display order.",
+  "lang.ko": "Korean"
 }

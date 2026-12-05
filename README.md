@@ -124,3 +124,26 @@ npm run package
 
 The VSIX uses the same automatic dictionary downloads as the published lightweight package.
 
+
+## Optional offline Korean dictionary
+
+Enable `japaneseWordHint.koreanEnabled` (default: `false`). VS Code downloads
+the separately published dictionary with SHA256 verification. After the download,
+the extension can look up words offline. Turning Korean off cancels any active
+download and releases its in-memory caches. Verified files remain available for
+the next time you enable it.
+
+Type a complete Hangul syllable for up to 20 suggestions by default, or hover
+over a Korean headword for its pronunciation, part of speech, numbered senses,
+translations and examples. The extension accepts composed or decomposed Hangul
+and compatibility jamo. A trailing initial consonant can narrow an existing
+Hangul prefix. **Show Full Entry** displays all available senses and homographs.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `japaneseWordHint.koreanMaxResults` | `20` | Limit Korean suggestions. |
+| `japaneseWordHint.koreanRomajiEnabled` | `false` | Allow Roman-letter lookup from two letters. This uses approximate spellings derived from Hangul and recorded pronunciations. |
+| `japaneseWordHint.koreanShowConjugations` | `true` | Show the forms recorded by the dictionary. Hover looks up headwords. |
+| `japaneseWordHint.koreanMeaningLanguages` | `["ko", "zh", "ja", "en"]` | Choose the displayed languages and their order. |
+
+[Data attribution and dictionary build](dictionary/KOREAN-NOTICE.md)

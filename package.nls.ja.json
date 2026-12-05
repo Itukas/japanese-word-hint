@@ -22,5 +22,11 @@
   "command.downloadDictionary": "オフライン辞書をダウンロード",
   "englishEnabled": "英語辞書の入力補完とホバー検索を有効にします。",
   "englishMaxResults": "1 回に表示する英語の補完候補の最大数。",
-  "englishShowPhonetics": "英語の補完候補の右側に発音記号を表示します。"
+  "englishShowPhonetics": "英語の補完候補の右側に発音記号を表示します。",
+  "koreanEnabled": "オプションの韓国語オフライン辞書を有効にします。有効化すると辞書データを別途ダウンロードします。",
+  "koreanMaxResults": "韓国語の補完候補数の上限。",
+  "koreanRomajiEnabled": "ローマ字で韓国語を検索します。日本語や英語と候補が重複しないよう、既定では無効です。",
+  "koreanShowConjugations": "韓国語辞書に収録されている活用形を表示します。",
+  "koreanMeaningLanguages": "韓国語の語義と訳文を表示する言語と順序。",
+  "lang.ko": "韓国語"
 }

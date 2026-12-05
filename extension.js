@@ -9,6 +9,8 @@ const { shouldSuppress } = require('./lib/context');
 const { Dictionary, lookupKey, ROMAJI } = require('./lib/dictionary');
 const { completionPrefixes, lookupTargets, englishTarget } = require('./lib/input');
 const { EnglishDictionary, englishKey } = require('./lib/english-dictionary');
+const { KoreanDictionary, KOREAN_LANGUAGES, koreanKey } = require('./lib/korean-dictionary');
+const { koreanTarget, writeKoreanDetails } = require('./lib/korean-editor');
 const { conjugations } = require('./lib/conjugations');
 const { cacheDirectory, readInstalled, installDictionary } = require('./lib/dictionary-install');
 const { japanesePos } = require('./lib/part-of-speech');
@@ -16,6 +18,8 @@ const { japanesePos } = require('./lib/part-of-speech');
 const SECTION = 'japaneseWordHint';
 const ENGLISH_MANIFEST = 'https://github.com/Itukas/japanese-word-hint/releases/download/english-dictionary-v2026-12-04/manifest.json';
 const ENGLISH_MANIFEST_SHA256 = '73474b7677026ce603e4bce4d64a4aaa17d4d2a65b71746c56ef5f60441d25e1';
+const KOREAN_MANIFEST = 'https://github.com/Itukas/japanese-word-hint/releases/download/korean-dictionary-v1/manifest.json';
+const KOREAN_MANIFEST_SHA256 = 'd0b0d47178138bc470cb53eb85f41ab3a8d4d1e824ede72cf7b0761f2bc5c7b5';
 const LANGUAGES = ['markdown', 'latex', 'plaintext'];
 const MEANING_LABELS = { jp: 'JP', zh: 'CN', en: 'EN' };
 const DEFAULT_MEANINGS = ['jp', 'zh', 'en'];
@@ -40,6 +44,7 @@ function settings(uri) {
     const languages = config.get('languages', LANGUAGES);
     const selected = config.get('meaningLanguages', DEFAULT_MEANINGS);
     const meanings = Array.isArray(selected) ? [...new Set(selected)].filter(key => Object.hasOwn(MEANING_LABELS, key)) : DEFAULT_MEANINGS;
+    const koreanMeanings = config.get('koreanMeaningLanguages', KOREAN_LANGUAGES);
     return {
         enabled: config.get('enabled', true),
         completionEnabled: config.get('completionEnabled', true),
@@ -48,6 +53,13 @@ function settings(uri) {
         englishEnabled: config.get('englishEnabled', false),
         englishMaxResults: bounded('englishMaxResults', 20, 1000),
         englishShowPhonetics: config.get('englishShowPhonetics', true),
+        koreanEnabled: config.get('koreanEnabled', false),
+        koreanMaxResults: bounded('koreanMaxResults', 20, 1000),
+        koreanRomajiEnabled: config.get('koreanRomajiEnabled', false),
+        koreanShowConjugations: config.get('koreanShowConjugations', true),
+        koreanMeanings: Array.isArray(koreanMeanings)
+            ? [...new Set(koreanMeanings)].filter(language => KOREAN_LANGUAGES.includes(language))
+            : KOREAN_LANGUAGES,
         showConjugations: config.get('showConjugations', false),
         languages: Array.isArray(languages) ? languages : LANGUAGES,
         meanings: meanings.length || selected.length === 0 ? meanings : DEFAULT_MEANINGS,
@@ -119,6 +131,10 @@ function writeEntry(markdown, entry, examples, config, full = false) {
     }
     markdown.appendText(entry.word);
     markdown.appendMarkdown('**');
+    if (entry.korean) {
+        writeKoreanDetails(markdown, entry, config, full ? Infinity : config.hoverMeaningLimit, true, t);
+        return;
+    }
     if (entry.english) {
         writeEnglishDetails(markdown, entry, full ? Infinity : config.hoverMeaningLimit);
         return;
@@ -209,6 +225,50 @@ async function englishCompletions(document, position, config, token, search) {
     });
 }
 
+async function koreanLookup(document, position, config, token, search, completion) {
+    const line = document.lineAt(position).text;
+    if (!config.koreanEnabled || excluded(document, position, line)) return undefined;
+    const target = koreanTarget(line, position.character, completion, config.koreanRomajiEnabled);
+    if (!target || config.ignoredWords.has(lookupKey(target.text))) return undefined;
+    const matches = await search(target, !completion, token, completion ? config.koreanMaxResults : Infinity);
+    const entries = matches.filter(({ entry }) => !config.ignoredWords.has(lookupKey(entry.word)));
+    return entries.length ? { target, entries } : undefined;
+}
+
+async function koreanCompletions(document, position, config, token, search) {
+    const hit = await koreanLookup(document, position, config, token, search, true);
+    if (!hit) return [];
+    const { target } = hit;
+    const range = new vscode.Range(position.line, target.start, position.line, target.end);
+    const items = [];
+    const seen = new Set();
+    const key = koreanKey(target.text);
+    for (const { entry, match } of hit.entries) {
+        if (seen.has(entry.word)) continue;
+        seen.add(entry.word);
+        const item = new vscode.CompletionItem({
+            label: entry.word,
+            description: entry.korean.pronunciation
+        }, vscode.CompletionItemKind.Text);
+        const documentation = new vscode.MarkdownString();
+        writeKoreanDetails(documentation, entry, config, config.completionMeaningLimit, false, t);
+        if (documentation.value) item.documentation = documentation;
+        item.detail = entry.korean.pos;
+        item.filterText = target.text + koreanKey(match).slice(key.length);
+        item.insertText = entry.word;
+        item.range = range;
+        item.sortText = '~~' + String(items.length).padStart(4, '0');
+        items.push(item);
+        if (items.length >= config.koreanMaxResults) break;
+    }
+    return items;
+}
+
+async function findKoreanNear(document, position, config, token, search) {
+    const hit = await koreanLookup(document, position, config, token, search, false);
+    return hit && { target: hit.target, entries: hit.entries.map(({ entry }) => entry) };
+}
+
 async function findNear(document, position, config, dictionary, token) {
     const line = document.lineAt(position).text;
     if (excluded(document, position, line)) return undefined;
@@ -256,17 +316,23 @@ async function activate(context) {
     const bundledDirectory = path.join(__dirname, 'dictionary');
     const storage = context.globalStorageUri.fsPath;
     let english;
+    let korean;
 
     function clearEnglish() {
         english?.abort.abort();
         english = undefined;
     }
 
-    function downloadEnglish(operation, lifetime) {
+    function clearKorean() {
+        korean?.abort.abort();
+        korean = undefined;
+    }
+
+    function downloadOptional(title, operation, lifetime) {
         // Cancellation detaches this dictionary instance until the user re-enables it.
         return vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,
-            title: t('Japanese Word Hint is downloading English dictionary data.'),
+            title,
             cancellable: true
         }, async (progress, token) => {
             const cancellation = token.onCancellationRequested(() => lifetime.abort());
@@ -292,7 +358,9 @@ async function activate(context) {
                     manifestHash: ENGLISH_MANIFEST_SHA256,
                     storage,
                     signal: abort.signal,
-                    withProgress: operation => downloadEnglish(operation, abort)
+                    withProgress: operation => downloadOptional(
+                        t('Japanese Word Hint is downloading English dictionary data.'), operation, abort
+                    )
                 });
                 english = { abort, dictionary };
             }
@@ -306,6 +374,36 @@ async function activate(context) {
             return abort.signal.aborted || token?.isCancellationRequested ? [] : matches;
         } catch (error) {
             if (error.name !== 'AbortError') report(t('English dictionary lookup failed'), error);
+            return [];
+        }
+    }
+
+    async function searchKorean(target, exact, token, limit) {
+        if (token?.isCancellationRequested || !vscode.workspace.getConfiguration(SECTION).get('koreanEnabled', false)) return [];
+        try {
+            if (!korean) {
+                const abort = new AbortController();
+                const dictionary = new KoreanDictionary({
+                    source: process.env.JAPANESE_WORD_HINT_KOREAN_SOURCE || KOREAN_MANIFEST,
+                    manifestHash: KOREAN_MANIFEST_SHA256,
+                    storage,
+                    signal: abort.signal,
+                    withProgress: operation => downloadOptional(
+                        t('Japanese Word Hint is downloading Korean dictionary data.'), operation, abort
+                    )
+                });
+                korean = { abort, dictionary };
+            }
+            const { abort, dictionary } = korean;
+            if (abort.signal.aborted) return [];
+            if (!target) {
+                await dictionary.prepare();
+                return [];
+            }
+            const matches = await dictionary.search(target.text, exact, target.roman, limit);
+            return abort.signal.aborted || token?.isCancellationRequested ? [] : matches;
+        } catch (error) {
+            if (error.name !== 'AbortError') report(t('Korean dictionary lookup failed'), error);
             return [];
         }
     }
@@ -378,10 +476,15 @@ async function activate(context) {
     const prepareEnglish = () => {
         if (settings(vscode.window.activeTextEditor?.document.uri).enabled) void searchEnglish();
     };
+    const prepareKorean = () => {
+        if (settings(vscode.window.activeTextEditor?.document.uri).enabled) void searchKorean();
+    };
     prepareEnglish();
+    prepareKorean();
     context.subscriptions.push({ dispose: () => {
         for (const download of activeDownloads) download.abort();
         clearEnglish();
+        clearKorean();
     } });
 
     const syncMenu = () => {
@@ -403,7 +506,8 @@ async function activate(context) {
         const config = settings(editor.document.uri);
         if (excluded(editor.document, position, line)) return;
         const targets = lookupTargets(line, position.character, config.romajiEnabled);
-        const target = targets.at(-1) ?? (config.englishEnabled ? englishTarget(line, position.character) : undefined);
+        const target = targets.at(-1) ?? (config.koreanEnabled ? koreanTarget(line, position.character, false, false) : undefined)
+            ?? (config.englishEnabled ? englishTarget(line, position.character) : undefined);
         const word = editor.selection.isEmpty
             ? target?.text
             : editor.document.getText(editor.selection).trim();
@@ -423,11 +527,13 @@ async function activate(context) {
         const { document, selection } = editor;
         const config = settings(document.uri);
         if (!config.enabled) return;
-        const [data, englishHit] = await Promise.all([
-            startDictionary(),
-            findEnglishNear(document, selection.active, config, undefined, searchEnglish)
+        const [englishHit, koreanHit] = await Promise.all([
+            findEnglishNear(document, selection.active, config, undefined, searchEnglish),
+            findKoreanNear(document, selection.active, config, undefined, searchKorean)
         ]);
-        const hit = combinedHit(data && await findNear(document, selection.active, config, data.dictionary), englishHit);
+        const data = koreanHit ? resources : await startDictionary();
+        const otherHit = combinedHit(data && await findNear(document, selection.active, config, data.dictionary), englishHit);
+        const hit = koreanHit?.target.roman ? combinedHit(otherHit, koreanHit) : combinedHit(koreanHit, otherHit);
         if (!hit) return vscode.window.showInformationMessage(t('No dictionary entry found near the cursor.'));
         const markdown = new vscode.MarkdownString();
         hit.entries.forEach((entry, index) => {
@@ -447,6 +553,10 @@ async function activate(context) {
                 clearEnglish();
                 prepareEnglish();
             }
+            if (['koreanEnabled', 'enabled'].some(key => event.affectsConfiguration(SECTION + '.' + key))) {
+                clearKorean();
+                prepareKorean();
+            }
             if (event.affectsConfiguration(SECTION + '.enabled') && !attempted &&
                 settings(vscode.window.activeTextEditor?.document.uri).enabled) void startDictionary();
         }),
@@ -455,16 +565,17 @@ async function activate(context) {
                 try {
                     const config = settings(document.uri);
                     if (!config.enabled || !config.completionEnabled || !config.languages.includes(document.languageId)) return [];
-                    const [japanese, englishItems] = await Promise.all([
+                    const [japanese, englishItems, koreanItems] = await Promise.all([
                         resources ? completions(document, position, token, resources).catch(error => {
                             report(t('Completion failed'), error);
                             return [];
                         }) : [],
-                        englishCompletions(document, position, config, token, searchEnglish)
+                        englishCompletions(document, position, config, token, searchEnglish),
+                        koreanCompletions(document, position, config, token, searchKorean)
                     ]);
                     if (token.isCancellationRequested) return [];
-                    if (!englishItems.length) return japanese;
-                    return new vscode.CompletionList([...(japanese.items ?? japanese), ...englishItems], true);
+                    if (!englishItems.length && !koreanItems.length) return japanese;
+                    return new vscode.CompletionList([...(japanese.items ?? japanese), ...englishItems, ...koreanItems], true);
                 } catch (error) {
                     report(t('Completion failed'), error);
                     return [];
@@ -476,13 +587,16 @@ async function activate(context) {
                 try {
                     const config = settings(document.uri);
                     if (!config.enabled || !config.hoverEnabled || !config.languages.includes(document.languageId)) return undefined;
-                    const [japanese, englishHit] = await Promise.all([
+                    const [japanese, englishHit, koreanHit] = await Promise.all([
                         resources ? findNear(document, position, config, resources.dictionary, token).catch(error => {
                             report(t('Hover lookup failed'), error);
                         }) : undefined,
-                        findEnglishNear(document, position, config, token, searchEnglish)
+                        findEnglishNear(document, position, config, token, searchEnglish),
+                        findKoreanNear(document, position, config, token, searchKorean)
                     ]);
-                    const hit = combinedHit(japanese, englishHit);
+                    if (token.isCancellationRequested) return undefined;
+                    const otherHit = combinedHit(japanese, englishHit);
+                    const hit = koreanHit?.target.roman ? combinedHit(otherHit, koreanHit) : combinedHit(koreanHit, otherHit);
                     if (!hit) return undefined;
                     const markdown = new vscode.MarkdownString();
                     hit.entries.slice(0, 3).forEach((entry, index) => {

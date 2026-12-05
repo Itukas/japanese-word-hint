@@ -29,3 +29,9 @@ English Word Hint attributes its SUBTLEX-derived ranks to the
 [subtlex-word-frequencies package](https://www.npmjs.com/package/subtlex-word-frequencies)
 under ISC. For redistributable English datasets, follow the data owner's
 terms and include applicable attribution with the assets.
+
+## Optional Korean dictionary
+
+Data adapted from the National Institute of Korean Language's Korean Basic
+Dictionary and basickorean-vocab is distributed separately under CC BY-SA 2.0
+Korea. See [Korean dictionary attribution and build instructions](dictionary/KOREAN-NOTICE.md).

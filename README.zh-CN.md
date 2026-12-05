@@ -165,3 +165,18 @@ npm run package
 ~~~
 
 从 Tomoshi SQLite 重做 JSON 时，先解压上游 .db.zst，再执行 python scripts/extract-dictionary.py /path/to/tomoshi-dict-open.db /path/to/extracted.json，最后执行 npm run build -- /path/to/extracted.json /path/to/tomoshi-vscode-dictionary.json 添加罗马字并构建扩展数据。
+
+## 可选韩语离线词典
+
+开启 `japaneseWordHint.koreanEnabled`（默认关闭）后，扩展会单独下载韩语词库并校验 SHA256，下载后可离线查询。关闭韩语会取消正在进行的下载并释放内存缓存。已校验的磁盘分片可以在下次开启时复用。
+
+输入一个完整韩文音节即可补全，默认最多 20 项。支持组合和分解形式的韩文及兼容字母。已有完整音节时，末尾尚未成音节的初声可继续缩小候选范围。悬停可查看发音、词性、韩中日英义项和例句。用右键菜单中的完整词条命令可查看所有义项和同形词。
+
+| 设置 | 默认值 | 用途 |
+| --- | --- | --- |
+| `japaneseWordHint.koreanMaxResults` | `20` | 限制韩语候选数量。 |
+| `japaneseWordHint.koreanRomajiEnabled` | `false` | 从两个罗马字母开始查询。索引使用韩文拼写和词典发音推导的近似拼法。 |
+| `japaneseWordHint.koreanShowConjugations` | `true` | 显示词典收录的活用。悬停按词头查询。 |
+| `japaneseWordHint.koreanMeaningLanguages` | `["ko", "zh", "ja", "en"]` | 选择释义语言及显示顺序。 |
+
+[词库署名和构建说明](dictionary/KOREAN-NOTICE.md)
