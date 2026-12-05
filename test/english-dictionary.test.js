@@ -61,6 +61,32 @@ test('English import preserves senses and usage, and extracts only available pho
     assert.throws(() => adapt({ name: 'resume', senses: [] }, 'a'), /wrong shard/u);
 });
 
+test('English hover prefers exact entries and uses at most two cached form shards', async t => {
+    const root = await directory(t);
+    await writeFile(path.join(root, 'manifest.json'), manifest);
+    await writeFile(path.join(root, 'r.json.gz'), shard);
+    const local = dictionary(root, { formsDirectory: root });
+    const exact = await local.searchHover('Resume');
+    assert.equal(exact[0].entry.word, 'Resume');
+    assert.equal(exact[0].entry.inflectedFrom, undefined);
+    assert.equal(local.forms.size, 0);
+
+    // Use a separate directory for form fixtures so entry data remains untouched.
+    const forms = await directory(t);
+    local.formsDirectory = forms;
+    for (const [letter, entries] of Object.entries({ r: { resumes: 'resume' }, a: {}, b: {} })) {
+        await writeFile(path.join(forms, letter + '.json.gz'), gzipSync(JSON.stringify(entries)));
+    }
+    assert.deepEqual(await local.search('resumes'), []);
+    const hit = await local.searchHover('RESUMES');
+    assert.equal(hit[0].entry.word, 'resume');
+    assert.equal(hit[0].entry.inflectedFrom, 'RESUMES');
+    assert.deepEqual(await local.searchHover('apples'), []);
+    await local.searchHover('resumes');
+    assert.deepEqual(await local.searchHover('books'), []);
+    assert.deepEqual([...local.forms.keys()], ['r', 'b']);
+});
+
 test('English input works beside Japanese and skips programming identifiers', () => {
     assert.deepEqual(englishTarget('日本語 re', 6, true), { text: 're', start: 4, end: 6 });
     assert.equal(englishTarget('don’t', 3).text, 'don’t');

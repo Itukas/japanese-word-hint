@@ -41,26 +41,15 @@ In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食�
 
 ## Optional English dictionary
 
-Check **English Enabled** in VS Code User Settings. Enabling it downloads the complete English dictionary (about 8.2 MB) from the [English dictionary release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04). To use a different local dictionary, build it as follows.
+Check **English Enabled** in VS Code User Settings. Enabling it downloads the complete English dictionary (about 8.2 MB) from the [English dictionary release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04).
 
-### Use your own English dictionary
-
-Build a local dictionary from the installed English Word Hint 0.4.1 extension's a–z files.
-
-~~~sh
-npm ci
-npm run build:english -- "/path/to/hint_data" "/path/to/new/english-dictionary" english-word-hint-0.4.1
-~~~
-
-In VS Code User Settings, set `japaneseWordHint.englishDictionarySource` to the output folder's absolute path and check **English Enabled**. Try an English prefix in plain text or hover over a complete word. English and Japanese can run together. Completion inserts the headword and shows available phonetics beside it. Lookup keeps the original definitions and usage, with exact casing preferred among homographs. Both dictionaries share the language list, minimum prefix and completion and hover switches.
+Hover first looks up the exact word. If the dictionary has no entry, supported forms such as `children` and `swimming` can show `children → child` and `swimming → swim`.
 
 | English setting | Default | Details |
 | --- | --- | --- |
 | `japaneseWordHint.englishEnabled` | `false` | Enables English lookup and downloads the complete dictionary. Disabling it cancels downloads and releases the in-memory cache. Verified files stay available for reuse. |
 | `japaneseWordHint.englishMaxResults` | `20` | Maximum English suggestions per request, 1–1,000. |
 | `japaneseWordHint.englishShowPhonetics` | `true` | Show available phonetics beside suggestions. |
-| `japaneseWordHint.englishDictionarySource` | GitHub release manifest | Absolute local build folder or HTTPS URL of an authorized English manifest. |
-| `japaneseWordHint.englishManifestSha256` | Published manifest SHA256 | SHA256 printed by the build, required for HTTPS. |
 
 For redistributable data, host `manifest.json` and the a–z GZIP assets together in an independent, versioned release. The extension downloads the manifest and all missing shards with one progress notification, checks each shard's size and SHA256, and reuses verified files offline. To retry after cancelling, turn **English Enabled** off and back on. The default separate release contains the authorized English Word Hint dataset. See the [English data notice](THIRD_PARTY_NOTICES.md#optional-english-dictionary).
 

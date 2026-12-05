@@ -49,26 +49,15 @@
 
 ## 可选英文词典
 
-在 VS Code 用户设置中勾选 **启用英文词典**。开启后会从[英文词库 Release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04)一次下载完整词库（约 8.2 MB）。也可按下文构建并使用自己的本机词库。
+在 VS Code 用户设置中勾选 **启用英文词典**。开启后会从[英文词库 Release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04)一次下载完整词库（约 8.2 MB）。
 
-### 使用自己的英文词库
-
-从本机 English Word Hint 0.4.1 扩展的 `hint_data` 文件夹读取 a–z JSON 分片。在 PowerShell 中运行：
-
-~~~powershell
-npm ci
-npm run build:english -- "$env:USERPROFILE\.vscode\extensions\wushuaibuaa.autocomplete-english-word-0.4.1\hint_data" "$env:LOCALAPPDATA\JapaneseWordHint\english-0.4.1" english-word-hint-0.4.1
-~~~
-
-在 VS Code 用户设置中，将 `japaneseWordHint.englishDictionarySource` 指向构建目录的绝对路径，并勾选 `japaneseWordHint.englishEnabled`。在纯文本中输入英文前缀或悬停在单词上即可使用。候选右侧显示可用音标，接受候选只插入词头。查词保留原始释义和用法，优先显示大小写完全匹配的同形词。日英可以同时使用，共用编辑器语言列表、最短前缀、补全和悬停开关。
+悬停时优先查原词。查不到时，若词形索引有收录，会显示对应的词条，例如 `children → child`、`swimming → swim`。
 
 | 英文设置 | 默认值 | 作用 |
 | --- | --- | --- |
 | `japaneseWordHint.englishEnabled` | `false` | 启用英文查词和完整词库下载。关闭会取消下载并释放内存缓存，已校验的磁盘文件可复用。 |
 | `japaneseWordHint.englishMaxResults` | `20` | 每次最多显示的英文候选数，范围 1–1000。 |
 | `japaneseWordHint.englishShowPhonetics` | `true` | 在候选右侧显示可用音标。 |
-| `japaneseWordHint.englishDictionarySource` | GitHub Release 清单 | 本机构建目录的绝对路径，或已获再分发许可的英文清单 HTTPS 地址。 |
-| `japaneseWordHint.englishManifestSha256` | 已发布清单的 SHA256 | 构建输出的清单 SHA256，HTTPS 来源必填。 |
 
 获得再分发许可的词库可将 `manifest.json` 和 a–z GZIP 分片放在同一个独立的版本化 Release 中。扩展在同一条进度提示中下载清单和所有缺少的分片，校验大小和 SHA256 后可离线复用。手动取消下载后，关闭再开启英文设置即可重试。默认来源为单独发布的、已获再分发授权的英文词库。参见[英文词库授权声明](THIRD_PARTY_NOTICES.md#optional-english-dictionary)。
 
