@@ -1,5 +1,7 @@
 'use strict';
 
+const { writeEnglishDetails } = require('./lib/english-format');
+
 const path = require('node:path');
 const { stat } = require('node:fs/promises');
 const vscode = require('vscode');
@@ -80,6 +82,7 @@ function writeMeaningsAndExample(markdown, entry, examples, languages, limit, ch
     const example = entry.id && languages.length ? examples[entry.id] : undefined;
     if (example) {
         if (markdown.value) markdown.appendMarkdown('\n\n');
+        markdown.appendMarkdown('**例文**　');
         markdown.appendText(example.text);
     }
 
@@ -125,15 +128,6 @@ function writeEntry(markdown, entry, examples, config, full = false) {
     }
     writeMeaningsAndExample(markdown, entry, examples, config.meanings, full ? Infinity : config.hoverMeaningLimit, full ? Infinity : 600);
     writeConjugations(markdown, entry, config);
-}
-
-function writeEnglishDetails(markdown, entry, limit) {
-    const { set, senses } = entry.english;
-    for (const text of [set, ...senses.slice(0, limit).flatMap(({ desc, usage }) => [desc, usage])]) {
-        if (!text) continue;
-        if (markdown.value) markdown.appendMarkdown('\n\n');
-        markdown.appendText(text);
-    }
 }
 
 function userEntry(word) {

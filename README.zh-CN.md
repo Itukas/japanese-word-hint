@@ -16,6 +16,22 @@
 ## 使用示例
 <img width="761" height="374" alt="Japanese word completion and dictionary details" src="https://github.com/user-attachments/assets/1f1be859-91f9-41e6-80ed-30608769afff" />
 
+### 鼠标悬停查词
+
+**下面三张图都是把鼠标悬停在单词或罗马字上，就能显示释义。** 英文词条按可识别的词义编号分段，例句单独列出。日文例句在同一行以粗体 **例文** 开头。
+
+**英文 · `keep`**
+
+![英文 · keep](images/hover-english-keep.png)
+
+**日文 · `kaihou` → 開放**
+
+![日文 · kaihou → 開放](images/hover-japanese-kaihou.png)
+
+**日文 · 躊躇う**
+
+![日文 · 躊躇う](images/hover-japanese-tamerau.png)
+
 ## 安装
 
 在 [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest) 下载 VSIX，然后在 VS Code 命令面板运行 **Extensions: Install from VSIX...**。轻量安装包会在扩展首次启用时从 GitHub 下载约 84 MB 的已校验词库数据并缓存 217,506 条词条，之后可离线补全和查词。首次下载中断时，可在命令面板运行 **Japanese Word Hint: 下载离线词库** 重试。需要首次安装也离线时，可使用 [v0.1.7 完整版](https://github.com/Itukas/japanese-word-hint/releases/tag/v0.1.7)。
