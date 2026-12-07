@@ -2,10 +2,13 @@
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-Japanese and English word completion and dictionary lookup in VS Code. Both dictionaries work offline after setup, including in Markdown, plain text, and LaTeX.
+Japanese, English, and Korean word completion and dictionary lookup in VS Code. After setup, the dictionaries work offline in Markdown, plain text, and LaTeX.
 
-- **Japanese** · Type kana, kanji, or romaji. Check readings, pitch accent, definitions, examples, and optional conjugations.
-- **English** · Enable `japaneseWordHint.englishEnabled` in User Settings, then try `hell` → `hello`. Available phonetics appear beside the suggestion, and hovering shows definitions and usage. The 37,903-entry dictionary downloads once (about 8.2 MB).
+- **Japanese** supports kana, kanji, and romaji. See readings, pitch accent, parts of speech, Japanese, Chinese, and English definitions, examples, and optional conjugations.
+- **English** can complete `hell` as `hello`. See available phonetic transcriptions, definitions, and usage. Hover can also look up some inflected forms, such as `kept` → `keep`. Enable `japaneseWordHint.englishEnabled` to download the dictionary.
+- **Korean** completes from one Hangul syllable. Hover shows pronunciation, parts of speech, Korean, Chinese, Japanese, and English definitions, examples, and recorded forms. Enable `japaneseWordHint.koreanEnabled` to download the dictionary. Roman-letter lookup has its own switch and is off by default.
+- **Full entries and personal vocabulary.** Right-click to view the full entry, add a word to your personal list, or hide a word. Matching personal words appear first in Japanese completion.
+- **Display settings.** Each language defaults to 20 completion suggestions. You can set separate limits, choose the definition languages and their order for Japanese and Korean, adjust the definition count, toggle completion and hover independently, and enable other editor language modes.
 
 ## What you can use it for
 
