@@ -1,5 +1,7 @@
 # Japanese Word Hint
 
+<img src="images/japanese-word-hint.png" alt="Japanese Word Hint logo" width="112" height="112" />
+
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Japanese, English, and Korean word completion and dictionary lookup in VS Code. After setup, the dictionaries work offline in Markdown, plain text, and LaTeX.

@@ -1,5 +1,7 @@
 # Japanese Word Hint
 
+<img src="images/japanese-word-hint.png" alt="Japanese Word Hint 三语补全图标" width="112" height="112" />
+
 [English](README.md) · 简体中文 · [日本語](README.ja.md)
 
 在 VS Code 里补全日语、英语和韩语单词，鼠标悬停即可查词。词库下载完成后可离线使用，默认支持 Markdown、纯文本和 LaTeX。

@@ -1,5 +1,7 @@
 # Japanese Word Hint
 
+<img src="images/japanese-word-hint.png" alt="Japanese Word Hint の三言語補完アイコン" width="112" height="112" />
+
 [English](README.md) · [简体中文](README.zh-CN.md) · 日本語
 
 VS Code で日本語・英語・韓国語の入力補完と辞書検索ができます。辞書の取得後は、Markdown、プレーンテキスト、LaTeX でオフラインでも使えます。
