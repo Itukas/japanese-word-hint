@@ -1,5 +1,5 @@
 {
-  "description": "かな・漢字・ローマ字に対応した日本語のオフライン補完と辞書。",
+  "description": "日本語・英語・韓国語のオフライン単語補完とホバー辞書。",
   "enabled": "Japanese Word Hint 拡張機能を有効にします。",
   "completionEnabled": "辞書による入力補完を有効にします。",
   "hoverEnabled": "ホバーで語義を表示します。",

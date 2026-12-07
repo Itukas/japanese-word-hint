@@ -1,5 +1,5 @@
 {
-  "description": "日语单词离线补全与释义，支持假名、汉字和罗马字。",
+  "description": "支持日语、英语和韩语的离线单词补全与悬停释义。",
   "enabled": "启用 Japanese Word Hint 扩展。",
   "completionEnabled": "启用词典补全。",
   "hoverEnabled": "悬停时显示词条释义。",

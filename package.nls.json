@@ -1,5 +1,5 @@
 {
-  "description": "Offline Japanese autocomplete and definitions with kana, kanji, and romaji.",
+  "description": "Offline Japanese, English, and Korean word completion and hover definitions.",
   "enabled": "Enable the Japanese Word Hint extension.",
   "completionEnabled": "Enable dictionary completion.",
   "hoverEnabled": "Show dictionary definitions on hover.",
