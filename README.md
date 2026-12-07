@@ -36,6 +36,10 @@ Japanese, English, and Korean word completion and dictionary lookup in VS Code. 
 
 ![Japanese · 躊躇う](images/hover-japanese-tamerau.png)
 
+**Korean · `가다` (to go)**
+
+![Korean hover example for 가다](images/hover-korean-gada.png)
+
 ## Installation and first launch
 
 Download the VSIX from [GitHub Releases](https://github.com/Itukas/japanese-word-hint/releases/latest), then run **Extensions: Install from VSIX...** in the VS Code Command Palette. When first enabled, the lightweight extension downloads and verifies the offline dictionary from GitHub (about 84 MB, 217,506 entries). Completion and lookup work offline once it has been cached.
@@ -43,6 +47,8 @@ Download the VSIX from [GitHub Releases](https://github.com/Itukas/japanese-word
 In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食べる. Tassha, tassya, and tasshya can all find 達者. Accept a suggestion with Tab or Enter, or press Ctrl+Space to open the list. Hover to see definitions, or use the editor context menu to show the full entry, add a personal word, or ignore a word.
 
 ## Optional English dictionary
+
+English pronunciations are labeled **BrE** and **AmE** when available. A single known accent appears on its own, and the dictionary’s original pronunciation is shown when no regional data is available.
 
 Check **English Enabled** in VS Code User Settings. Enabling it downloads the complete English dictionary (about 8.2 MB) from the [English dictionary release](https://github.com/Itukas/japanese-word-hint/releases/tag/english-dictionary-v2026-12-04).
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const { writeEnglishDetails } = require('./lib/english-format');
+const { englishPhoneticLabel, writeEnglishDetails } = require('./lib/english-format');
 
 const path = require('node:path');
 const { stat } = require('node:fs/promises');
@@ -212,7 +212,7 @@ async function englishCompletions(document, position, config, token, search) {
     return entries.slice(0, config.englishMaxResults).map(({ entry }, index) => {
         const item = new vscode.CompletionItem({
             label: entry.word,
-            description: config.englishShowPhonetics ? entry.phonetic : undefined
+            description: config.englishShowPhonetics ? englishPhoneticLabel(entry) : undefined
         }, vscode.CompletionItemKind.Text);
         const documentation = new vscode.MarkdownString();
         writeEnglishDetails(documentation, entry, config.completionMeaningLimit);

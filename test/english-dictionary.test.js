@@ -159,3 +159,25 @@ test('cancelling a shard stream removes partial files and prevents subsequent re
     await assert.rejects(remote.search('re'), { name: 'AbortError' });
     assert.deepEqual(await readdir(path.join(root, 'english-dictionary')), [digest(manifest) + '.json']);
 });
+
+test('regional English IPA preserves alternatives and falls back to unlabelled phonetics', async t => {
+    const { englishPhoneticLabel, writeEnglishDetails } = require('../lib/english-format');
+    const root = await directory(t);
+    await writeFile(path.join(root, 'manifest.json'), manifest);
+    await writeFile(path.join(root, 'r.json.gz'), shard);
+    await writeFile(path.join(root, 'pronunciations.json.gz'), gzipSync(JSON.stringify({
+        resume: { BrE: ['/rɪˈzjuːm/'], AmE: ['/rɪˈzuːm/', '/rɪˈzjuːm/'] }
+    })));
+    const { mkdir, copyFile } = require('node:fs/promises');
+    const pronunciationsDirectory = path.join(root, 'ipa');
+    await mkdir(pronunciationsDirectory);
+    await copyFile(path.join(root, 'pronunciations.json.gz'), path.join(pronunciationsDirectory, 'r.json.gz'));
+    const [result] = await dictionary(root, { pronunciationsDirectory }).search('resume', true);
+    assert.equal(englishPhoneticLabel(result.entry), 'BrE /rɪˈzjuːm/ · AmE /rɪˈzuːm/, /rɪˈzjuːm/');
+    assert.equal(englishPhoneticLabel({ phonetic: '/a/' }), '/a/');
+    assert.equal(englishPhoneticLabel({ pronunciations: { AmE: ['/a/'] } }), 'AmE /a/');
+    const markdown = { value: '', appendText(text) { this.value += text; }, appendMarkdown(text) { this.value += text; } };
+    writeEnglishDetails(markdown, result.entry, 1);
+    assert.match(markdown.value, /BrE.*AmE[\s\S]*verb[\s\S]*Start again/u);
+    assert.doesNotMatch(markdown.value, /\[rɪˈzjuːm\]/u);
+});

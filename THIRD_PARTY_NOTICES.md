@@ -35,3 +35,19 @@ terms and include applicable attribution with the assets.
 Data adapted from the National Institute of Korean Language's Korean Basic
 Dictionary and basickorean-vocab is distributed separately under CC BY-SA 2.0
 Korea. See [Korean dictionary attribution and build instructions](dictionary/KOREAN-NOTICE.md).
+
+## Regional English pronunciations
+
+The bundled IPA files contain pronunciation-only data derived from
+[ipa-dict at 972cd67](https://github.com/open-dict-data/ipa-dict/tree/972cd67dd5f96bc5660e28070cde26e3928abcd7).
+BrE is based on [ipacards](https://github.com/melissaboiko/ipacards) by Melissa
+Boiko (GPL-3.0). AmE is based on [cmudict-ipa](https://github.com/lingz/cmudict-ipa)
+by Lingliang Zhang (MIT), with stress processing credited upstream to
+[syllabify](https://github.com/kylebgorman/syllabify). The ipa-dict aggregation
+is MIT. License texts are in dictionary/english-pronunciations.
+
+The build selects only English dictionary headwords, retains pronunciation
+variants and compresses each letter separately. Regenerate with
+`node scripts/build-english-pronunciations.js <ipa-dict/data> <English manifest> <output directory>`.
+The original data and the builder are available from the pinned source and
+this repository respectively.
