@@ -48,6 +48,24 @@ Download the VSIX from [GitHub Releases](https://github.com/Itukas/japanese-word
 
 In a Markdown, LaTeX, or plain text file, try taberu, たべ, or 食べ for 食べる. Tassha, tassya, and tasshya can all find 達者. Accept a suggestion with Tab or Enter, or press Ctrl+Space to open the list. Hover to see definitions, or use the editor context menu to show the full entry, add a personal word, or ignore a word.
 
+## How offline lookup works
+
+```mermaid
+flowchart TD
+    A["Existing .json.gz shard"] --> B["First access in the session"]
+    B --> C["Decompress JSON and build the binary index"]
+    C --> D["Sorted keys and Top 20 for broad prefixes"]
+    C --> E["Temporary compressed definition blocks"]
+    F["Prefix lookup"] --> D
+    D --> G["Return ranked suggestions and fill after filtering"]
+    G -->|Select a suggestion| H["Selected suggestion or exact hover match"]
+    D -->|Hover exact lookup| H
+    H --> I["Read and decompress the required definition block"]
+    E --> I
+```
+
+The extension reads the existing Japanese, English and Korean dictionaries in place. It reuses the generated indexes during the VS Code session and clears the temporary files on normal exit. The first access to a shard includes conversion. Subsequent lookups reuse the index, and completion details load when you select a suggestion.
+
 ## Optional English dictionary
 
 English pronunciations are labeled **BrE** and **AmE** when available. A single known accent appears on its own, and the dictionary’s original pronunciation is shown when no regional data is available.
