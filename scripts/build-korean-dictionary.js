@@ -6,22 +6,12 @@ const path = require('node:path');
 const { gzipSync } = require('node:zlib');
 const { compareWords } = require('../lib/dictionary');
 const { KOREAN_LANGUAGES, koreanKey, koreanShard } = require('../lib/korean-dictionary');
+const { romanize } = require('../lib/korean-romanization');
 const { VERSION, digest } = require('../lib/verified-dictionary');
 
 const SOURCE = 'https://github.com/basickorean/basickorean-vocab';
 const LICENSE = 'CC BY-SA 2.0 KR';
 const LEVELS = { 초급: 1, 중급: 2, 고급: 3 };
-const INITIAL = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
-const MEDIAL = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
-const FINAL = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
-
-function romanize(text) {
-    if (!/^[가-힣]+$/u.test(text)) return undefined;
-    return [...text].map(char => {
-        const code = char.charCodeAt(0) - 0xac00;
-        return INITIAL[Math.floor(code / 588)] + MEDIAL[Math.floor(code / 28) % 21] + FINAL[code % 28];
-    }).join('');
-}
 
 function adapt(word, rows, translations) {
     for (const language of KOREAN_LANGUAGES.slice(1)) {

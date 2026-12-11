@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "%description%",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",

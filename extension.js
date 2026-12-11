@@ -10,7 +10,7 @@ const { Dictionary, lookupKey, ROMAJI } = require('./lib/dictionary');
 const { completionPrefixes, lookupTargets, englishTarget } = require('./lib/input');
 const { EnglishDictionary, englishKey } = require('./lib/english-dictionary');
 const { KoreanDictionary, KOREAN_LANGUAGES, koreanKey } = require('./lib/korean-dictionary');
-const { koreanTarget, writeKoreanDetails } = require('./lib/korean-editor');
+const { koreanTarget, koreanPronunciationLabel, writeKoreanDetails } = require('./lib/korean-editor');
 const { conjugations } = require('./lib/conjugations');
 const { cacheDirectory, readInstalled, installDictionary } = require('./lib/dictionary-install');
 const { japanesePos } = require('./lib/part-of-speech');
@@ -269,7 +269,7 @@ async function koreanCompletions(document, position, config, token, search) {
         seen.add(entry.word);
         const item = new vscode.CompletionItem({
             label: entry.word,
-            description: entry.korean.pronunciation
+            description: koreanPronunciationLabel(entry.korean.pronunciation)
         }, vscode.CompletionItemKind.Text);
         completionDetails.set(item, async documentation =>
             writeKoreanDetails(documentation, await resolve(), config, config.completionMeaningLimit, false, t));

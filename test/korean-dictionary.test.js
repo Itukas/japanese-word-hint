@@ -7,7 +7,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { gzipSync } = require('node:zlib');
 const { KoreanDictionary, koreanShard } = require('../lib/korean-dictionary');
-const { koreanTarget, writeKoreanDetails } = require('../lib/korean-editor');
+const { koreanTarget, koreanPronunciationLabel, writeKoreanDetails } = require('../lib/korean-editor');
 const { digest } = require('../lib/verified-dictionary');
 const { adapt, romanize } = require('../scripts/build-korean-dictionary');
 
@@ -110,4 +110,22 @@ test('Korean hover respects configured languages and dictionary-form visibility'
     parts.length = 0;
     writeKoreanDetails(markdown, entries[0], { koreanMeanings: [], koreanShowConjugations: false }, Infinity, false, text => text);
     assert.doesNotMatch(parts.join(''), /가는|Examples|JA/u);
+});
+
+test('Korean pronunciation labels transcribe the recorded pronunciation for completion and hover', () => {
+    assert.equal(koreanPronunciationLabel('가치'), '가치 · gachi');
+    assert.equal(koreanPronunciationLabel('학꾜'), '학꾜 · hakkkyo');
+    assert.equal(koreanPronunciationLabel('익따'), '익따 · iktta');
+    assert.equal(koreanPronunciationLabel('한ː국'), '한ː국 · hanguk');
+    assert.equal(koreanPronunciationLabel('가:다'), '가:다 · gada');
+    assert.equal(koreanPronunciationLabel('되다 / 뒈다'), '되다 / 뒈다 · doeda / dweda');
+    assert.equal(koreanPronunciationLabel('ㅏ'), 'ㅏ · a');
+    assert.equal(koreanPronunciationLabel('變異'), '變異');
+    assert.equal(koreanPronunciationLabel(undefined), undefined);
+
+    const pieces = [];
+    const markdown = { appendMarkdown: text => pieces.push(text), appendText: text => pieces.push(text) };
+    const entry = { ...entries[0], word: '같이', korean: { ...entries[0].korean, pronunciation: '가치', pos: '부사' } };
+    writeKoreanDetails(markdown, entry, { koreanMeanings: ['en'] }, 1, false, text => text);
+    assert.match(pieces.join(''), /가치 · gachi · 부사/u);
 });
