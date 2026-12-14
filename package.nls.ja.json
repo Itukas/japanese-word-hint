@@ -1,6 +1,8 @@
 {
   "description": "日本語・英語・韓国語のオフライン単語補完とホバー辞書。",
   "enabled": "Japanese Word Hint 拡張機能を有効にします。",
+  "command.suggestDictionary": "辞書から単語を補完",
+  "completionPriority": "auto はコードで、low は全ファイルで辞書の優先度を下げます。normal は元の順序、manual は「辞書から単語を補完」コマンドのみです。strict はコード内でコメントと文字列を検出した場合のみ自動補完します。エディターのクイック候補を有効にしてください。",
   "completionEnabled": "辞書による入力補完を有効にします。",
   "hoverEnabled": "ホバーで語義を表示します。",
   "romajiEnabled": "ローマ字入力で補完と辞書検索を行います。",

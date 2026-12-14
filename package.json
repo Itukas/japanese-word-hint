@@ -2,7 +2,7 @@
   "name": "japanese-word-hint",
   "displayName": "Japanese Word Hint",
   "description": "%description%",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "publisher": "Itukas",
   "license": "GPL-3.0-only",
   "icon": "images/japanese-word-hint.png",
@@ -42,6 +42,19 @@
           "type": "boolean",
           "default": true,
           "description": "%enabled%"
+        },
+        "japaneseWordHint.completionPriority": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "normal",
+            "manual",
+            "strict"
+          ],
+          "default": "auto",
+          "scope": "language-overridable",
+          "description": "%completionPriority%"
         },
         "japaneseWordHint.completionEnabled": {
           "type": "boolean",
@@ -210,6 +223,11 @@
       }
     },
     "commands": [
+      {
+        "command": "japaneseWordHint.suggestDictionary",
+        "title": "%command.suggestDictionary%",
+        "category": "Japanese Word Hint"
+      },
       {
         "command": "japaneseWordHint.addUserWord",
         "title": "%command.addUserWord%",

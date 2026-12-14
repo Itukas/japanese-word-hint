@@ -1,6 +1,8 @@
 {
   "description": "支持日语、英语和韩语的离线单词补全与悬停释义。",
   "enabled": "启用 Japanese Word Hint 扩展。",
+  "command.suggestDictionary": "手动补全词典单词",
+  "completionPriority": "auto 在代码文件中降低词典排序，low 在所有文件中降低排序，normal 保留原排序。manual 仅通过“手动补全词典单词”命令调用。strict 在代码文件中仅对识别到的注释和字符串提供自动候选，需在编辑器中启用相应的快速建议。",
   "completionEnabled": "启用词典补全。",
   "hoverEnabled": "悬停时显示词条释义。",
   "romajiEnabled": "启用罗马字补全和查词。",

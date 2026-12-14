@@ -1,6 +1,8 @@
 {
   "description": "Offline Japanese, English, and Korean word completion and hover definitions.",
   "enabled": "Enable the Japanese Word Hint extension.",
+  "command.suggestDictionary": "Suggest Dictionary Words",
+  "completionPriority": "auto ranks dictionary matches later in code, low does so everywhere, and normal keeps the original order. manual uses Suggest Dictionary Words only. strict allows automatic suggestions in code files only in detected comments and strings. Editor quick suggestions must be enabled there.",
   "completionEnabled": "Enable dictionary completion.",
   "hoverEnabled": "Show dictionary definitions on hover.",
   "romajiEnabled": "Enable completion and lookup from romaji input.",
